@@ -512,7 +512,7 @@
       background:
         radial-gradient(800px 500px at 50% 45%, rgba(56, 189, 248, 0.08), transparent 70%),
         var(--bg);
-      transition: background-color 0.16s ease;
+      transition: background-color 0.08s ease;
     }
 
     #screen-game.active {
@@ -523,19 +523,13 @@
     }
 
     #screen-game.flash-ok {
-      background: var(--ok);
+      background-image: none;
+      background-color: var(--ok);
     }
 
     #screen-game.flash-pass {
-      background: var(--pass);
-    }
-
-    #screen-game.break-ok {
-      background: #0d2b1f;
-    }
-
-    #screen-game.break-pass {
-      background: #2f1419;
+      background-image: none;
+      background-color: var(--pass);
     }
 
     .game-time-track {
@@ -544,7 +538,7 @@
       left: 0;
       right: 0;
       height: 5px;
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.14);
       z-index: 12;
     }
 
@@ -560,12 +554,8 @@
       background: linear-gradient(90deg, #f97316, #ef4444);
     }
 
-    .game-time-bar.break-ok {
-      background: #22c55e;
-    }
-
-    .game-time-bar.break-pass {
-      background: #f87171;
+    .game-time-bar.on-flash {
+      background: rgba(255, 255, 255, 0.92);
     }
 
     .game-hud {
@@ -688,50 +678,45 @@
       margin-top: 12px;
     }
 
-    /* Ekran przerwy między hasłami */
-    .break-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 16px;
-      border-radius: 999px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      margin-bottom: 10px;
+    /* Wspólny ekran OK / PAS (tryb na czas i przerwa w trybie na hasło) */
+    .flash-label {
+      font-size: clamp(2.8rem, 11vw, 5.8rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.28);
     }
 
-    .break-badge.ok {
-      background: rgba(22, 163, 74, 0.25);
-      border: 1px solid #4ade80;
-      color: #bbf7d0;
-    }
-
-    .break-badge.pass {
-      background: rgba(220, 38, 38, 0.25);
-      border: 1px solid #f87171;
-      color: #fecaca;
+    .flash-break-info {
+      margin-top: clamp(6px, 1.8vh, 18px);
     }
 
     .break-prev-word {
-      font-size: 1rem;
-      color: rgba(248, 250, 252, 0.65);
-      margin-bottom: 18px;
+      font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.9);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+      margin-bottom: clamp(8px, 2vh, 18px);
     }
 
     .break-label {
       font-size: 0.85rem;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.1em;
-      color: rgba(248, 250, 252, 0.52);
+      color: rgba(255, 255, 255, 0.82);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
       margin-bottom: 4px;
     }
 
     .break-count {
-      font-size: clamp(4.2rem, 15vw, 7rem);
+      font-size: clamp(2.2rem, min(9vw, 14vh), 4.2rem);
       font-weight: 900;
       line-height: 1;
+      color: #ffffff;
       font-variant-numeric: tabular-nums;
-      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.28);
     }
 
     .touch-zones {
@@ -1105,11 +1090,13 @@
       <div id="game-subhint" class="countdown-hint">Połóż telefon poziomo na czole, ekranem do znajomych</div>
     </div>
 
-    <div id="game-break-ui" class="game-center hidden">
-      <div id="break-badge" class="break-badge ok">✓ Trafione</div>
-      <div id="break-prev-word" class="break-prev-word"></div>
-      <div class="break-label">Następne hasło za</div>
-      <div id="break-count" class="break-count">5</div>
+    <div id="game-flash-ui" class="game-center hidden">
+      <div id="flash-label" class="flash-label">✓ OK</div>
+      <div id="flash-break-info" class="flash-break-info hidden">
+        <div id="break-prev-word" class="break-prev-word"></div>
+        <div class="break-label">Następne hasło za</div>
+        <div id="break-count" class="break-count">5</div>
+      </div>
     </div>
 
     <div id="touch-zones" class="touch-zones hidden">
@@ -1203,6 +1190,8 @@
       const STORAGE_CARDS = 'czolko_v1_cards';
       const STORAGE_USED = 'czolko_v1_used';
       const STORAGE_SETTINGS = 'czolko_v2_settings';
+
+      const FLASH_DURATION_MS = 450;
 
       const STARTER_RAW = [
         // Filmy i seriale (10)
@@ -1428,7 +1417,7 @@
       else settings.breakTime = Number(settings.breakTime);
 
       // Stan rundy
-      let phase = 'idle'; // idle | countdown | playing | break | transition | summary
+      let phase = 'idle'; // idle | countdown | playing | classic_flash | break | transition | summary
       let deck = [];
       let targetCardCount = 10;
       let currentCard = null;
@@ -1438,7 +1427,6 @@
       let phaseTotalMs = 1;
       let lastShownSec = -1;
       let flashTimeout = null;
-      let transitionTimeout = null;
       let audioCtx = null;
       let wakeLock = null;
 
@@ -1760,7 +1748,7 @@
       }
 
       function handleMotion(e) {
-        if ((phase !== 'playing' && phase !== 'break') || !settings.tiltEnabled) return;
+        if ((phase !== 'playing' && phase !== 'break' && phase !== 'classic_flash') || !settings.tiltEnabled) return;
         const acc = e.accelerationIncludingGravity;
         if (!acc || typeof acc.z !== 'number') return;
 
@@ -1827,26 +1815,35 @@
           clearTimeout(flashTimeout);
           flashTimeout = null;
         }
-        if (transitionTimeout) {
-          clearTimeout(transitionTimeout);
-          transitionTimeout = null;
-        }
       }
 
       function resetGameClasses() {
-        screens.game.classList.remove('flash-ok', 'flash-pass', 'break-ok', 'break-pass');
-        $('game-time-bar').classList.remove('urgent', 'break-ok', 'break-pass');
+        screens.game.classList.remove('flash-ok', 'flash-pass');
+        $('game-time-bar').classList.remove('urgent', 'on-flash');
         $('hud-timer').classList.remove('urgent');
       }
 
-      function flashScreen(kind) {
+      function formatOutcomeLabel(status, isTimeout) {
+        if (status === 'correct') return '✓ OK';
+        return isTimeout ? '⏱ CZAS MINĄŁ' : '✗ PAS';
+      }
+
+      function showBriefFlash(status, isTimeout, onDone) {
         screens.game.classList.remove('flash-ok', 'flash-pass');
         void screens.game.offsetWidth;
-        screens.game.classList.add(kind === 'correct' ? 'flash-ok' : 'flash-pass');
+        screens.game.classList.add(status === 'correct' ? 'flash-ok' : 'flash-pass');
+        $('game-time-bar').classList.add('on-flash');
+
+        $('flash-label').textContent = formatOutcomeLabel(status, isTimeout);
+        $('flash-break-info').classList.add('hidden');
+
+        setGameView('flash');
+
         if (flashTimeout) clearTimeout(flashTimeout);
         flashTimeout = setTimeout(() => {
-          screens.game.classList.remove('flash-ok', 'flash-pass');
-        }, 280);
+          flashTimeout = null;
+          onDone();
+        }, FLASH_DURATION_MS);
       }
 
       function setTimeBar(fraction) {
@@ -1870,7 +1867,7 @@
 
       function setGameView(view) {
         $('game-play-ui').classList.toggle('hidden', view !== 'play');
-        $('game-break-ui').classList.toggle('hidden', view !== 'break');
+        $('game-flash-ui').classList.toggle('hidden', view !== 'flash');
         $('touch-zones').classList.toggle('hidden', view !== 'play' || phase !== 'playing');
       }
 
@@ -1945,7 +1942,7 @@
         const urgentAt = settings.gameMode === 'per_card' && totalSec <= 10 ? 3 : 5;
         $('hud-timer').textContent = String(totalSec);
         $('hud-timer').classList.remove('urgent');
-        $('game-time-bar').classList.remove('urgent', 'break-ok', 'break-pass');
+        $('game-time-bar').classList.remove('urgent', 'on-flash');
 
         runPhaseClock(
           totalSec,
@@ -1974,7 +1971,8 @@
           finishRound('Skończyły się wszystkie hasła w wybranej puli!');
           return;
         }
-        resetGameClasses();
+        screens.game.classList.remove('flash-ok', 'flash-pass');
+        $('game-time-bar').classList.remove('on-flash');
         currentCard = deck.pop();
         phase = 'playing';
         setGameView('play');
@@ -1994,17 +1992,16 @@
         }
         phase = 'break';
         resetGameClasses();
-        screens.game.classList.add(status === 'correct' ? 'break-ok' : 'break-pass');
-        $('game-time-bar').classList.add(status === 'correct' ? 'break-ok' : 'break-pass');
+        screens.game.classList.add(status === 'correct' ? 'flash-ok' : 'flash-pass');
+        $('game-time-bar').classList.add('on-flash');
 
-        const badge = $('break-badge');
-        badge.className = 'break-badge ' + (status === 'correct' ? 'ok' : 'pass');
-        badge.textContent = status === 'correct' ? '✓ Trafione' : (isTimeout ? '⏱ Czas minął' : '✗ Pas');
+        $('flash-label').textContent = formatOutcomeLabel(status, isTimeout);
         $('break-prev-word').textContent = `Hasło: „${cardJustPlayed.prompt}”`;
         $('break-count').textContent = String(settings.breakTime);
+        $('flash-break-info').classList.remove('hidden');
         $('hud-timer').textContent = '—';
 
-        setGameView('break');
+        setGameView('flash');
         updateScoreHud();
 
         runPhaseClock(
@@ -2044,14 +2041,12 @@
           }
           phase = 'transition';
           currentCard = null;
-          $('touch-zones').classList.add('hidden');
-          flashScreen(status);
           const msg = reachedLimit
             ? `Ukończono ${roundLog.length} z ${targetCardCount} haseł.`
             : 'Skończyły się wszystkie hasła w wybranej puli!';
-          transitionTimeout = setTimeout(() => {
+          showBriefFlash(status, isTimeout, () => {
             finishRound(msg);
-          }, 420);
+          });
           return;
         }
 
@@ -2059,12 +2054,27 @@
           if (settings.breakTime > 0) {
             startBreakBetweenCards(playedCard, status, isTimeout);
           } else {
-            flashScreen(status);
-            enterNextCard(true);
+            if (phaseTimer) {
+              clearInterval(phaseTimer);
+              phaseTimer = null;
+            }
+            phase = 'classic_flash';
+            currentCard = null;
+            showBriefFlash(status, isTimeout, () => {
+              if (phase === 'classic_flash') {
+                enterNextCard(true);
+              }
+            });
           }
         } else {
-          flashScreen(status);
-          enterNextCard(false);
+          // Tryb ciągły na czas: wyraźne mrugnięcie zieleni/czerwieni przed kolejnym hasłem
+          phase = 'classic_flash';
+          currentCard = null;
+          showBriefFlash(status, isTimeout, () => {
+            if (phase === 'classic_flash') {
+              enterNextCard(false);
+            }
+          });
         }
       }
 
@@ -2476,13 +2486,13 @@
 
       $('btn-abort').addEventListener('click', (e) => {
         e.stopPropagation();
-        if (phase === 'countdown' || (roundLog.length === 0 && (phase === 'playing' || phase === 'break'))) {
+        if (phase === 'countdown' || (roundLog.length === 0 && (phase === 'playing' || phase === 'break' || phase === 'classic_flash'))) {
           stopTimers();
           phase = 'idle';
           resetGameClasses();
           releaseHardware();
           showScreen('menu');
-        } else if (phase === 'playing' || phase === 'break' || phase === 'transition') {
+        } else if (phase === 'playing' || phase === 'break' || phase === 'classic_flash' || phase === 'transition') {
           finishRound('Runda przerwana');
         }
       });
@@ -2563,7 +2573,7 @@
       });
 
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && (phase === 'playing' || phase === 'countdown' || phase === 'break')) {
+        if (document.visibilityState === 'visible' && (phase === 'playing' || phase === 'countdown' || phase === 'break' || phase === 'classic_flash')) {
           acquireWakeLock();
         }
       });
