@@ -412,12 +412,49 @@
       flex: 1;
     }
 
+    .nowrap {
+      white-space: nowrap;
+    }
+
     .cat-name {
-      font-size: 0.93rem;
+      width: 100%;
+      font-size: 14.5px;
       font-weight: 700;
-      line-height: 1.2;
+      line-height: 1.15;
       color: var(--text);
-      overflow-wrap: break-word;
+      overflow-wrap: normal;
+      word-break: normal;
+      hyphens: none;
+    }
+
+    .cat-card.mix-card .cat-name {
+      font-size: 0.93rem;
+      line-height: 1.2;
+    }
+
+    @media (max-width: 440px) {
+      .cat-card:not(.mix-card) {
+        padding: 10px;
+      }
+      .cat-card:not(.mix-card) .cat-head {
+        gap: 8px;
+        padding-right: 7px;
+      }
+      .cat-card:not(.mix-card) .tile-icon {
+        width: 36px;
+        height: 36px;
+      }
+      .cat-card:not(.mix-card) .tile-icon:not(.flag-tile) svg {
+        width: 20px;
+        height: 20px;
+      }
+      .cat-card:not(.mix-card) .selected-dot {
+        top: 6px;
+        right: 6px;
+        width: 7px;
+        height: 7px;
+        box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+      }
     }
 
     .cat-subtitle {
@@ -642,6 +679,8 @@
     .game-center {
       flex: 1;
       width: 100%;
+      min-height: 0;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -661,6 +700,7 @@
     }
 
     .game-word {
+      width: 100%;
       font-size: clamp(2.5rem, 11.5vw, 6.8rem);
       font-weight: 900;
       line-height: 1.04;
@@ -699,6 +739,77 @@
       color: rgba(255, 255, 255, 0.42);
       z-index: 2;
       pointer-events: none;
+    }
+
+    .game-cat-footer {
+      display: none;
+    }
+
+    @media (orientation: landscape) {
+      .game-center {
+        padding: 4px max(32px, env(safe-area-inset-right, 0px)) 4px max(32px, env(safe-area-inset-left, 0px));
+      }
+
+      .game-cat-tag {
+        display: none;
+      }
+
+      .game-word,
+      .fb-word {
+        font-size: clamp(1.9rem, min(7.8vw, 13.5vh), 4.2rem);
+        font-size: clamp(1.9rem, min(7.8vw, 13.5dvh), 4.2rem);
+        line-height: 0.98;
+      }
+
+      .taboo-row {
+        margin-top: clamp(8px, 2.2vh, 16px);
+        margin-top: clamp(8px, 2.2dvh, 16px);
+      }
+
+      .game-footer-hint {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: center;
+        gap: 12px;
+      }
+
+      .hint-pass {
+        text-align: left;
+        white-space: nowrap;
+      }
+
+      .hint-ok {
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      .game-cat-footer {
+        display: block;
+        text-align: center;
+        font-size: clamp(0.74rem, 2.5vh, 0.92rem);
+        font-size: clamp(0.74rem, 2.5dvh, 0.92rem);
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--accent);
+        max-width: 44vw;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .fb-status {
+        margin-bottom: 6px;
+      }
+
+      .fb-word {
+        margin-bottom: 8px;
+      }
+
+      .fb-break-digit {
+        font-size: clamp(3.2rem, 16vh, 6.5rem);
+        font-size: clamp(3.2rem, 16dvh, 6.5rem);
+      }
     }
 
     /* Invisible full-height touch zones */
@@ -741,11 +852,13 @@
     }
 
     .fb-word {
+      width: 92%;
       font-size: clamp(2.6rem, 11vw, 6.2rem);
       font-weight: 900;
       line-height: 1.05;
       color: #ffffff;
       text-wrap: balance;
+      overflow-wrap: break-word;
       max-width: 92%;
       margin-bottom: 12px;
     }
@@ -1225,8 +1338,9 @@
     </div>
 
     <div class="game-footer-hint">
-      <span>◀ DOTKNIJ LEWĄ: PAS</span>
-      <span>DOTKNIJ PRAWĄ: OK ▶</span>
+      <span class="hint-pass">◀ DOTKNIJ LEWĄ: PAS</span>
+      <span class="game-cat-footer" id="game-cat-footer">Kategoria</span>
+      <span class="hint-ok">DOTKNIJ PRAWĄ: OK ▶</span>
     </div>
   </section>
 
@@ -1313,7 +1427,7 @@
             <div class="setting-title">Odwróć kierunek pochylenia</div>
             <div class="setting-desc">Włącz, jeśli góra/dół działają odwrotnie</div>
           </div>
-          <button class="switch" id="sw-invert" role="switch" aria-checked="true"></button>
+          <button class="switch" id="sw-invert" role="switch" aria-checked="false"></button>
         </div>
 
         <div class="setting-row">
@@ -1344,8 +1458,10 @@
 
       /* ================= STAŁE I KONFIGURACJA ================= */
       const STORAGE_CARDS = "czolko_v1_cards";
-      const STORAGE_USED = "czolko_v1_used";
-      const STORAGE_SETTINGS = "czolko_v3_settings";
+      const STORAGE_USED = "czolko_v2_used";
+      const LEGACY_STORAGE_USED = "czolko_v1_used";
+      const STORAGE_SETTINGS = "czolko_v4_settings";
+      const LEGACY_STORAGE_SETTINGS = "czolko_v3_settings";
 
       const DEFAULT_CATEGORIES = [
         "Ciało i zdrowie",
@@ -1374,7 +1490,7 @@
         "Zwierzęta"
       ];
 
-      // Domyślne ustawienia suwaków zgodne ze screenem
+      // Domyślne ustawienia suwaków
       const DEFAULT_SETTINGS = {
         mode: "time",
         roundTime: 60,
@@ -1384,7 +1500,7 @@
         sound: true,
         vibration: true,
         tiltEnabled: true,
-        tiltInvert: true,
+        tiltInvert: false,
         showTaboo: false,
         selectedCategories: ["MIX"],
         useCustomDeck: false
@@ -1620,16 +1736,24 @@
       /* ================= STORAGE ================= */
       function loadSettings() {
         try {
-          const raw = localStorage.getItem(STORAGE_SETTINGS);
+          const rawV4 = localStorage.getItem(STORAGE_SETTINGS);
+          const migratedFromLegacy = !rawV4;
+          const raw = rawV4 || localStorage.getItem(LEGACY_STORAGE_SETTINGS);
           if (!raw) return { ...DEFAULT_SETTINGS, selectedCategories: ["MIX"] };
           const parsed = JSON.parse(raw);
           const merged = { ...DEFAULT_SETTINGS, ...parsed };
+          if (migratedFromLegacy) {
+            merged.tiltInvert = false;
+          }
           if (Array.isArray(parsed.selectedCategories) && parsed.selectedCategories.length > 0) {
             merged.selectedCategories = Array.from(new Set(parsed.selectedCategories.map(String)));
           } else if (typeof parsed.selectedCategory === "string" && parsed.selectedCategory.trim()) {
             merged.selectedCategories = [parsed.selectedCategory.trim()];
           } else {
             merged.selectedCategories = ["MIX"];
+          }
+          if (migratedFromLegacy) {
+            localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(merged));
           }
           return merged;
         } catch (_) {
@@ -1645,6 +1769,7 @@
 
       function loadUsed() {
         try {
+          localStorage.removeItem(LEGACY_STORAGE_USED);
           const raw = localStorage.getItem(STORAGE_USED);
           if (!raw) return new Set();
           const parsed = JSON.parse(raw);
@@ -1988,7 +2113,7 @@
             <div class="cat-head">
               ${iconHtml}
               <div class="cat-name-wrap">
-                <div class="cat-name">${escapeHtml(cat)}</div>
+                <div class="cat-name">${formatCategoryTitleHtml(cat)}</div>
               </div>
             </div>
             <div class="progress-block">
@@ -2015,6 +2140,9 @@
           ? `${modeSummary} • ${poolStats.remaining.toLocaleString("pl-PL")} wolnych`
           : modeSummary;
         el("btn-start").disabled = poolStats.total === 0;
+        if (!el("screen-home").classList.contains("hidden")) {
+          fitCategoryTitles();
+        }
       }
 
       function renderSwitches() {
@@ -2041,12 +2169,68 @@
           .replace(/"/g, "&quot;");
       }
 
+      function formatCategoryTitleHtml(name) {
+        return escapeHtml(name)
+          .replace(/(^|\s)(i|w|z|o|a|u)\s+/gi, "$1$2&nbsp;")
+          .replace(/(\d+\/\d+)/g, '<span class="nowrap">$1</span>');
+      }
+
+      function fitCategoryTitles() {
+        const titles = document.querySelectorAll(".cat-card:not(.mix-card) .cat-name");
+        const maxPx = 14.5;
+        const minPx = 10.5;
+
+        titles.forEach((node) => {
+          const maxW = node.clientWidth;
+          if (maxW <= 0) return;
+
+          let size = maxPx;
+          node.style.fontSize = `${size}px`;
+
+          // 1. Zmniejszaj, aż najdłuższy wyraz zmieści się w całości bez łamania
+          while (node.scrollWidth > maxW + 0.5 && size > minPx) {
+            size = Math.max(minPx, +(size - 0.5).toFixed(1));
+            node.style.fontSize = `${size}px`;
+          }
+
+          // 2. Jeśli nazwa zajmuje ponad 2 linie, spróbuj zmieścić ją w 2 (nie niżej niż minPx)
+          const exceedsTwoLines = () => {
+            const lh = parseFloat(getComputedStyle(node).lineHeight) || size * 1.15;
+            return node.getBoundingClientRect().height > lh * 2.35;
+          };
+          while (exceedsTwoLines() && size > minPx) {
+            size = Math.max(minPx, +(size - 0.5).toFixed(1));
+            node.style.fontSize = `${size}px`;
+          }
+        });
+      }
+
+      function fitGameWord(wordEl, containerEl) {
+        if (!wordEl || !containerEl) return;
+        wordEl.style.fontSize = "";
+
+        const isLandscape = window.matchMedia("(orientation: landscape)").matches;
+        const minPx = isLandscape ? 20 : 22;
+        let size = parseFloat(getComputedStyle(wordEl).fontSize);
+
+        while (size > minPx) {
+          const overflowX = wordEl.scrollWidth > wordEl.clientWidth + 1;
+          const overflowY = isLandscape && containerEl.scrollHeight > containerEl.clientHeight + 1;
+          if (!overflowX && !overflowY) break;
+          size = Math.max(minPx, +(size - 2).toFixed(1));
+          wordEl.style.fontSize = `${size}px`;
+        }
+      }
+
       function showScreen(screenId) {
         const screens = ["screen-home", "screen-countdown", "screen-game", "screen-feedback", "screen-summary"];
         for (const id of screens) {
           el(id).classList.toggle("hidden", id !== screenId);
         }
         el("start-bar").classList.toggle("hidden", screenId !== "screen-home");
+        if (screenId === "screen-home") {
+          fitCategoryTitles();
+        }
       }
 
       /* ================= TALIA, TASOWANIE I CICHY RESET ================= */
@@ -2295,6 +2479,7 @@
         }
 
         el("game-cat-tag").textContent = currentCard.cat;
+        el("game-cat-footer").textContent = currentCard.cat;
         el("game-word").textContent = currentCard.word;
 
         const tabooRow = el("game-taboo-row");
@@ -2319,6 +2504,7 @@
         tiltArmed = true;
         gamePhase = "playing";
         showScreen("screen-game");
+        fitGameWord(el("game-word"), el("screen-game").querySelector(".game-center"));
       }
 
       function submitAnswer(status) {
@@ -2393,6 +2579,8 @@
             if (roundActive) showNextWord();
           }, 600);
         }
+
+        fitGameWord(el("fb-word"), el("screen-feedback"));
       }
 
       function endRound() {
@@ -2583,6 +2771,27 @@
         renderHome();
         el("modal-settings").classList.add("hidden");
       });
+
+      let resizeRaf = 0;
+      function handleViewportResize() {
+        cancelAnimationFrame(resizeRaf);
+        resizeRaf = requestAnimationFrame(() => {
+          if (gamePhase === "home") {
+            fitCategoryTitles();
+          } else if (gamePhase === "playing") {
+            fitGameWord(el("game-word"), el("screen-game").querySelector(".game-center"));
+          } else if (gamePhase === "feedback") {
+            fitGameWord(el("fb-word"), el("screen-feedback"));
+          }
+        });
+      }
+      window.addEventListener("resize", handleViewportResize);
+      window.addEventListener("orientationchange", handleViewportResize);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          if (gamePhase === "home") fitCategoryTitles();
+        });
+      }
 
       /* ================= START ================= */
       initDeck();
