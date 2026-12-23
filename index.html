@@ -1,1802 +1,2055 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#0b1120">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#081022" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <title>Czółko</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --bg-glow: #172554;
-      --surface: rgba(30, 41, 59, 0.88);
-      --surface-solid: #1e293b;
-      --surface-2: #334155;
-      --border: rgba(148, 163, 184, 0.18);
-      --text: #f8fafc;
+      --bg: #081022;
+      --bg-elev: #0f1a33;
+      --surface: #13203d;
+      --surface-hover: #19294d;
+      --border: #233359;
+      --text: #f1f5f9;
       --muted: #94a3b8;
       --accent: #38bdf8;
-      --accent-dark: #0284c7;
+      --accent-strong: #0284c7;
       --ok: #16a34a;
-      --ok-soft: rgba(22, 163, 74, 0.18);
-      --ok-border: #22c55e;
+      --ok-dark: #14532d;
       --pass: #dc2626;
-      --pass-soft: rgba(220, 38, 38, 0.18);
-      --pass-border: #f87171;
-      --warn: #f59e0b;
+      --pass-dark: #7f1d1d;
+      --warn: #d97706;
       --radius: 16px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
     }
 
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
 
     html, body {
       margin: 0;
       padding: 0;
-      width: 100%;
       min-height: 100%;
-      background:
-        radial-gradient(1200px 600px at 10% -10%, rgba(56, 189, 248, 0.12), transparent 60%),
-        radial-gradient(900px 500px at 95% 0%, rgba(139, 92, 246, 0.12), transparent 60%),
-        var(--bg);
+      background: var(--bg);
       color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      overscroll-behavior: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      border: none;
+      background: none;
+      cursor: pointer;
     }
 
     .hidden {
       display: none !important;
     }
 
-    .screen {
-      display: none;
-      width: 100%;
+    /* ================= HOME ================= */
+    #screen-home {
       min-height: 100dvh;
-      padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-    }
-
-    .screen.active {
-      display: block;
-    }
-
-    .container {
-      max-width: 820px;
+      padding: calc(14px + var(--safe-top)) 14px calc(108px + var(--safe-bottom));
+      max-width: 980px;
       margin: 0 auto;
     }
 
     .topbar {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 12px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
+      margin-bottom: 16px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     .brand-mark {
-      width: 44px;
-      height: 44px;
-      border-radius: 13px;
-      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #0ea5e9, #1d4ed8);
       display: grid;
       place-items: center;
-      color: #fff;
-      box-shadow: 0 8px 20px rgba(14, 165, 233, 0.25);
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.35);
       flex-shrink: 0;
+      overflow: hidden;
     }
 
-    .brand-mark svg {
-      width: 24px;
-      height: 24px;
-    }
-
-    h1 {
-      font-size: 1.65rem;
+    .brand h1 {
       margin: 0;
-      letter-spacing: -0.02em;
-      line-height: 1.1;
+      font-size: 1.4rem;
+      letter-spacing: 0.04em;
+      font-weight: 800;
+      line-height: 1;
     }
 
-    h2 {
-      font-size: 1.02rem;
-      font-weight: 700;
-      margin: 0 0 12px;
-      letter-spacing: 0.01em;
-      color: #e2e8f0;
-    }
-
-    .subtitle {
-      color: var(--muted);
-      font-size: 0.88rem;
-      margin: 3px 0 0;
-    }
-
-    .card {
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
+      display: grid;
+      place-items: center;
+      color: var(--text);
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .icon-btn:active {
+      background: var(--surface-hover);
+      transform: scale(0.96);
+    }
+
+    .alert-banner {
+      background: rgba(217, 119, 6, 0.14);
+      border: 1px solid rgba(217, 119, 6, 0.45);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      line-height: 1.4;
+      color: #fde68a;
       margin-bottom: 14px;
-      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
-    @keyframes attentionPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(248, 113, 113, 0); border-color: var(--border); }
-      30%, 70% { box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.35); border-color: #f87171; }
+    .alert-banner button {
+      background: var(--warn);
+      color: #0b1120;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 7px 11px;
+      border-radius: 8px;
+      white-space: nowrap;
     }
 
-    .card-attention {
-      animation: attentionPulse 0.9s ease;
+    .section-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+      margin: 14px 2px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
-    /* Przełącznik trybu rozgrywki */
+    /* Mode Selector */
     .mode-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    @media (max-width: 480px) {
-      .mode-grid {
-        grid-template-columns: 1fr;
-      }
     }
 
     .mode-card {
-      appearance: none;
-      text-align: left;
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 12px 14px;
-      color: var(--text);
-      cursor: pointer;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 12px;
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       gap: 11px;
-      transition: border-color 0.14s, background 0.14s, transform 0.08s;
+      text-align: left;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
     }
 
     .mode-card:active {
-      transform: scale(0.99);
+      transform: scale(0.98);
     }
 
     .mode-card.active {
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.2), rgba(99, 102, 241, 0.16));
+      background: #162a52;
       border-color: var(--accent);
-      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25), 0 8px 20px rgba(2, 132, 199, 0.18);
     }
 
-    .mode-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: rgba(148, 163, 184, 0.12);
+    .tile-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
       display: grid;
       place-items: center;
-      color: #cbd5e1;
+      color: #ffffff;
       flex-shrink: 0;
+      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18);
+      overflow: hidden;
     }
 
-    .mode-card.active .mode-icon {
-      background: rgba(56, 189, 248, 0.24);
-      color: #e0f2fe;
+    .tile-icon svg {
+      width: 23px;
+      height: 23px;
     }
 
-    .mode-icon svg {
-      width: 19px;
-      height: 19px;
+    .tile-icon.flag-tile {
+      background: linear-gradient(180deg, #ffffff 0%, #ffffff 50%, #dc143c 50%, #dc143c 100%);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      box-shadow: none;
+    }
+
+    .tile-icon.flag-tile svg {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
 
     .mode-title {
       font-size: 0.96rem;
       font-weight: 700;
-      display: block;
+      line-height: 1.15;
     }
 
     .mode-desc {
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       color: var(--muted);
-      display: block;
       margin-top: 2px;
-      line-height: 1.3;
     }
 
-    /* Kafelki kategorii z grafikami SVG */
-    .cat-grid {
+    /* Collapsible mode parameters bar */
+    .params-toggle {
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .params-toggle:active {
+      background: var(--surface);
+    }
+
+    .params-toggle.open {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: #12203e;
+    }
+
+    .params-toggle-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .params-toggle-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .params-toggle-text {
+      min-width: 0;
+    }
+
+    .params-toggle-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .params-toggle-summary {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .params-chevron {
+      color: var(--muted);
+      flex-shrink: 0;
+      transition: transform 0.18s ease, color 0.15s ease;
+    }
+
+    .params-toggle.open .params-chevron {
+      transform: rotate(180deg);
+      color: var(--accent);
+    }
+
+    /* Options panel */
+    .options-box {
+      margin-top: 8px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .opt-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .opt-row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      flex: 1 1 auto;
+      min-width: 48px;
+      text-align: center;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      transition: all 0.12s;
+    }
+
+    .chip.active {
+      background: var(--accent-strong);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Categories Grid */
+    .categories-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
     }
 
-    @media (min-width: 620px) {
-      .cat-grid {
+    @media (min-width: 680px) {
+      .categories-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
 
-    .cat-tile {
-      --cat-c1: #0ea5e9;
-      --cat-c2: #6366f1;
-      appearance: none;
-      position: relative;
-      text-align: left;
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      color: var(--text);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      transition: border-color 0.15s, background 0.15s, transform 0.08s, box-shadow 0.15s;
-      overflow: hidden;
+    @media (min-width: 900px) {
+      .categories-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
     }
 
-    .cat-tile:active {
+    .cat-card {
+      position: relative;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 9px;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+
+    .cat-card:active {
       transform: scale(0.98);
     }
 
-    .cat-tile.mix {
+    .cat-card.selected {
+      border-color: var(--accent);
+      background: #172a52;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.3), 0 8px 20px rgba(2, 132, 199, 0.22);
+    }
+
+    /* MIX: większy kafelek na górze, kolorystycznie identyczny jak reszta */
+    .cat-card.mix-card {
       grid-column: 1 / -1;
-      flex-direction: row;
-      align-items: center;
-      padding: 12px 14px;
-      gap: 13px;
+      padding: 14px;
     }
 
-    .cat-tile.selected {
-      border-color: var(--cat-c1);
-      background:
-        linear-gradient(135deg, rgba(255, 255, 255, 0.04), rgba(15, 23, 42, 0.6)),
-        linear-gradient(135deg, var(--cat-c1), var(--cat-c2));
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
-    }
-
-    .cat-tile.selected::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: rgba(11, 17, 32, 0.74);
-      z-index: 0;
-    }
-
-    .cat-tile > * {
-      position: relative;
-      z-index: 1;
-    }
-
-    .cat-tile.empty {
-      border-color: rgba(245, 158, 11, 0.45);
-    }
-
-    .cat-top {
+    .cat-head {
       display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      padding-right: 12px;
     }
 
-    .cat-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--cat-c1), var(--cat-c2));
-      display: grid;
-      place-items: center;
-      color: #fff;
-      font-weight: 800;
-      font-size: 1.05rem;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
-      flex-shrink: 0;
-    }
-
-    .cat-icon svg {
-      width: 22px;
-      height: 22px;
-    }
-
-    .cat-check {
-      width: 22px;
-      height: 22px;
-      border-radius: 999px;
-      border: 1.5px solid rgba(148, 163, 184, 0.4);
-      display: grid;
-      place-items: center;
-      font-size: 0.72rem;
-      font-weight: 800;
-      color: transparent;
-      flex-shrink: 0;
-      transition: background 0.14s, border-color 0.14s, color 0.14s;
-    }
-
-    .cat-tile.selected .cat-check {
-      background: var(--cat-c1);
-      border-color: var(--cat-c1);
-      color: #0b1120;
-    }
-
-    .cat-body {
+    .cat-name-wrap {
       min-width: 0;
       flex: 1;
     }
 
     .cat-name {
-      display: block;
-      font-size: 0.94rem;
+      font-size: 0.93rem;
       font-weight: 700;
-      line-height: 1.22;
-      word-break: break-word;
+      line-height: 1.2;
+      color: var(--text);
+      overflow-wrap: break-word;
     }
 
-    .cat-meta {
+    .cat-subtitle {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .selected-dot {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+      display: none;
+    }
+
+    .cat-card.selected .selected-dot {
+      display: block;
+    }
+
+    .progress-block {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .progress-meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      font-size: 0.73rem;
+      color: #cbd5e1;
+      font-weight: 600;
       gap: 6px;
-      margin-top: 4px;
-      font-size: 0.76rem;
+    }
+
+    /* Sticky bottom bar */
+    .start-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 10px 14px calc(12px + var(--safe-bottom));
+      background: linear-gradient(180deg, rgba(8, 16, 34, 0) 0%, rgba(8, 16, 34, 0.94) 24%, #081022 100%);
+      z-index: 20;
+    }
+
+    .start-bar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(19, 32, 61, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 9px 10px 9px 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+    }
+
+    .start-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .start-cat {
+      font-size: 0.92rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .start-meta {
+      font-size: 0.74rem;
       color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .btn-start {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      padding: 13px 26px;
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.35);
+      flex-shrink: 0;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+
+    .btn-start:active {
+      transform: scale(0.96);
+    }
+
+    .btn-start:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* ================= FULLSCREEN STAGES ================= */
+    .stage {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(16px + var(--safe-top)) 20px calc(16px + var(--safe-bottom));
+      text-align: center;
+      background: var(--bg);
+    }
+
+    #screen-countdown {
+      background: radial-gradient(circle at center, #132852 0%, #081022 72%);
+    }
+
+    .stage-label {
+      font-size: clamp(1rem, 3.2vw, 1.45rem);
+      font-weight: 700;
+      color: #cbd5e1;
+      letter-spacing: 0.03em;
+    }
+
+    .stage-sub {
+      font-size: clamp(0.85rem, 2.2vw, 1rem);
+      color: var(--muted);
+      margin-top: 8px;
+      max-width: 540px;
+    }
+
+    .huge-digit {
+      font-size: clamp(6rem, 28vw, 13rem);
+      font-weight: 900;
+      line-height: 1;
+      margin: 8px 0;
+      color: #ffffff;
+      text-shadow: 0 8px 30px rgba(56, 189, 248, 0.4);
       font-variant-numeric: tabular-nums;
     }
 
-    .cat-tile.empty .cat-meta {
-      color: #fcd34d;
+    .stage-cancel {
+      position: absolute;
+      top: calc(14px + var(--safe-top));
+      right: calc(16px + env(safe-area-inset-right, 0px));
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      z-index: 5;
     }
 
-    .cat-bar {
+    /* Gameplay Screen */
+    #screen-game {
+      background: linear-gradient(160deg, #0d1b3a 0%, #081022 65%, #0e1e42 100%);
+      justify-content: space-between;
+      padding: calc(12px + var(--safe-top)) 16px calc(12px + var(--safe-bottom));
+    }
+
+    .game-hud {
       width: 100%;
-      height: 4px;
-      background: rgba(148, 163, 184, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .game-hud .hud-stop {
+      pointer-events: auto;
+    }
+
+    .hud-pill {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
       border-radius: 999px;
-      overflow: hidden;
-      margin-top: 6px;
+      padding: 7px 14px;
+      font-size: clamp(0.95rem, 2.5vw, 1.2rem);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    .cat-bar-fill {
-      height: 100%;
+    .hud-pill.timer-low {
+      background: rgba(220, 38, 38, 0.3);
+      border-color: #ef4444;
+      color: #fecaca;
+    }
+
+    .hud-ok { color: #86efac; }
+    .hud-pass { color: #fca5a5; }
+    .hud-limit { color: #fde68a; }
+
+    .game-center {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 44px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .game-cat-tag {
+      font-size: clamp(0.75rem, 2vw, 0.95rem);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .game-word {
+      font-size: clamp(2.5rem, 11.5vw, 6.8rem);
+      font-weight: 900;
+      line-height: 1.04;
+      color: #ffffff;
+      text-wrap: balance;
+      overflow-wrap: break-word;
+      max-width: 100%;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .taboo-row {
+      margin-top: clamp(12px, 3vh, 24px);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .taboo-pill {
+      background: rgba(220, 38, 38, 0.18);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      color: #fecaca;
       border-radius: 999px;
-      background: linear-gradient(90deg, var(--cat-c1), var(--cat-c2));
+      padding: 5px 12px;
+      font-size: clamp(0.8rem, 2.3vw, 1.08rem);
+      font-weight: 700;
     }
 
-    .pool-info {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-top: 12px;
-      line-height: 1.4;
+    .game-footer-hint {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.42);
+      z-index: 2;
+      pointer-events: none;
     }
 
-    .pool-info.warn {
-      color: #fcd34d;
+    /* Invisible full-height touch zones */
+    .touch-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50%;
+      z-index: 3;
+      background: transparent;
     }
 
-    .pool-info.error {
-      color: #fca5a5;
+    .touch-zone.left { left: 0; }
+    .touch-zone.right { right: 0; }
+
+    /* Feedback Screen (OK / PAS / KONIEC CZASU) */
+    #screen-feedback {
+      transition: background 0.12s;
+    }
+
+    #screen-feedback.state-ok {
+      background: linear-gradient(155deg, #16a34a 0%, #14532d 100%);
+    }
+
+    #screen-feedback.state-pass {
+      background: linear-gradient(155deg, #dc2626 0%, #7f1d1d 100%);
+    }
+
+    #screen-feedback.state-timeout {
+      background: linear-gradient(155deg, #d97706 0%, #78350f 100%);
+    }
+
+    .fb-status {
+      font-size: clamp(1.05rem, 3vw, 1.5rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: rgba(255, 255, 255, 0.88);
+      margin-bottom: 10px;
+    }
+
+    .fb-word {
+      font-size: clamp(2.6rem, 11vw, 6.2rem);
+      font-weight: 900;
+      line-height: 1.05;
+      color: #ffffff;
+      text-wrap: balance;
+      max-width: 92%;
+      margin-bottom: 12px;
+    }
+
+    .fb-break {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .fb-break-label {
+      font-size: clamp(0.85rem, 2.2vw, 1.05rem);
+      color: rgba(255, 255, 255, 0.86);
       font-weight: 600;
     }
 
-    /* Wiersze ustawień */
-    .row {
+    .fb-break-digit {
+      font-size: clamp(4.2rem, 18vw, 8.5rem);
+      font-weight: 900;
+      line-height: 1;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Summary Screen */
+    #screen-summary {
+      justify-content: flex-start;
+      overflow-y: auto;
+      background: var(--bg);
+      padding-top: calc(20px + var(--safe-top));
+      padding-bottom: calc(28px + var(--safe-bottom));
+    }
+
+    .summary-inner {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .summary-score {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .summary-title {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .summary-big {
+      font-size: 2.8rem;
+      font-weight: 900;
+      margin: 4px 0 8px;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .summary-time {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      padding: 5px 13px;
+      margin-bottom: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .summary-breakdown {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .summary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .summary-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .summary-item-word {
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+
+    .summary-item-cat {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .status-badge {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+
+    .status-badge.ok { background: rgba(22, 163, 74, 0.22); color: #86efac; border: 1px solid rgba(22, 163, 74, 0.45); }
+    .status-badge.pass { background: rgba(220, 38, 38, 0.22); color: #fca5a5; border: 1px solid rgba(220, 38, 38, 0.45); }
+    .status-badge.timeout { background: rgba(217, 119, 6, 0.22); color: #fde68a; border: 1px solid rgba(217, 119, 6, 0.45); }
+
+    .summary-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 14px;
+      border-radius: 12px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 14px;
+      border-radius: 12px;
+    }
+
+    /* ================= SETTINGS MODAL ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.76);
+      backdrop-filter: blur(4px);
+      z-index: 80;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .setting-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       padding: 10px 0;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
 
-    .row:last-child {
+    .setting-row:last-child {
       border-bottom: none;
-      padding-bottom: 0;
     }
 
-    .row:first-child {
-      padding-top: 0;
+    .setting-title {
+      font-size: 0.92rem;
+      font-weight: 700;
     }
 
-    .row-label {
-      font-size: 0.94rem;
-      font-weight: 500;
-    }
-
-    .row-hint {
-      display: block;
-      font-size: 0.79rem;
+    .setting-desc {
+      font-size: 0.76rem;
       color: var(--muted);
       margin-top: 2px;
-      font-weight: 400;
     }
 
-    input[type="checkbox"] {
-      width: 22px;
-      height: 22px;
-      accent-color: var(--accent);
-      cursor: pointer;
+    .switch {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      border-radius: 999px;
+      background: #273657;
+      border: 1px solid var(--border);
       flex-shrink: 0;
+      transition: background 0.15s;
     }
 
-    select {
-      background: #0f172a;
-      color: var(--text);
-      border: 1px solid #475569;
-      border-radius: 10px;
-      padding: 7px 11px;
-      font-size: 0.92rem;
-      cursor: pointer;
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      transition: transform 0.15s, background 0.15s;
     }
 
-    .btn {
-      appearance: none;
-      border: 1px solid transparent;
-      border-radius: 13px;
-      padding: 12px 18px;
-      font-size: 0.98rem;
-      font-weight: 600;
-      cursor: pointer;
-      background: var(--surface-2);
-      color: var(--text);
-      transition: transform 0.08s, filter 0.12s;
+    .switch.on {
+      background: var(--accent-strong);
+      border-color: var(--accent);
     }
 
-    .btn:active {
-      transform: scale(0.98);
+    .switch.on::after {
+      transform: translateX(20px);
+      background: #ffffff;
     }
 
-    .btn-primary {
-      background: linear-gradient(135deg, #16a34a, #059669);
-      color: #fff;
-      font-size: 1.12rem;
-      font-weight: 700;
-      padding: 16px 24px;
-      width: 100%;
-      box-shadow: 0 10px 24px rgba(22, 163, 74, 0.25);
-    }
-
-    .btn-accent {
-      background: linear-gradient(135deg, #0284c7, #2563eb);
-      color: #fff;
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     .btn-danger {
-      background: #991b1b;
-      color: #fff;
-    }
-
-    .btn-sm {
-      font-size: 0.86rem;
-      padding: 8px 13px;
-      border-radius: 10px;
-    }
-
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .status-note {
-      font-size: 0.84rem;
-      color: var(--warn);
-      margin-top: 8px;
-      line-height: 1.4;
-    }
-
-    .status-ok {
-      font-size: 0.86rem;
-      color: #4ade80;
-      margin-top: 8px;
-      line-height: 1.4;
-    }
-
-    /* EKRAN GRY */
-    #screen-game {
-      padding: 0;
-      overflow: hidden;
-      touch-action: manipulation;
-      user-select: none;
-      -webkit-user-select: none;
-      position: fixed;
-      inset: 0;
-      min-height: 0;
-      height: 100dvh;
-      background:
-        radial-gradient(800px 500px at 50% 45%, rgba(56, 189, 248, 0.08), transparent 70%),
-        var(--bg);
-      transition: background-color 0.08s ease;
-    }
-
-    #screen-game.active {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-    }
-
-    #screen-game.flash-ok {
-      background-image: none;
-      background-color: var(--ok);
-    }
-
-    #screen-game.flash-pass {
-      background-image: none;
-      background-color: var(--pass);
-    }
-
-    .game-time-track {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 5px;
-      background: rgba(255, 255, 255, 0.14);
-      z-index: 12;
-    }
-
-    .game-time-bar {
-      height: 100%;
-      width: 100%;
-      background: linear-gradient(90deg, #38bdf8, #818cf8);
-      transform-origin: left center;
-      transition: width 0.1s linear;
-    }
-
-    .game-time-bar.urgent {
-      background: linear-gradient(90deg, #f97316, #ef4444);
-    }
-
-    .game-time-bar.on-flash {
-      background: rgba(255, 255, 255, 0.92);
-    }
-
-    .game-hud {
-      position: absolute;
-      top: max(14px, env(safe-area-inset-top));
-      left: max(16px, env(safe-area-inset-left));
-      right: max(16px, env(safe-area-inset-right));
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      z-index: 10;
-      pointer-events: none;
-    }
-
-    .hud-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      pointer-events: auto;
-    }
-
-    .hud-pill {
-      background: rgba(15, 23, 42, 0.62);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 1.1rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      pointer-events: auto;
-    }
-
-    .hud-pill.soft {
-      font-size: 0.94rem;
-      font-weight: 600;
-      color: #e2e8f0;
-    }
-
-    .hud-pill.urgent {
-      background: #991b1b;
-      border-color: #fca5a5;
-    }
-
-    .hud-btn {
-      pointer-events: auto;
-      appearance: none;
-      background: rgba(15, 23, 42, 0.65);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      border-radius: 999px;
-      width: 40px;
-      height: 40px;
-      font-size: 1.05rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .game-center {
-      position: relative;
-      z-index: 2;
-      text-align: center;
-      padding: 20px clamp(20px, 6vw, 72px);
-      max-width: 100%;
-      pointer-events: none;
-    }
-
-    /* Mały, dyskretny podpis kategorii */
-    .game-category {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      font-size: 0.78rem;
-      font-weight: 500;
-      letter-spacing: 0.03em;
-      color: rgba(248, 250, 252, 0.56);
-      margin-bottom: 10px;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.34);
-    }
-
-    .game-category svg {
-      width: 13px;
-      height: 13px;
-      opacity: 0.85;
-    }
-
-    .game-prompt {
-      font-size: clamp(2.2rem, 9.5vw, 5.5rem);
-      font-weight: 800;
-      line-height: 1.08;
-      letter-spacing: -0.025em;
-      word-break: break-word;
-      text-shadow: 0 3px 18px rgba(0, 0, 0, 0.38);
-    }
-
-    .forbidden-wrap {
-      margin-top: clamp(14px, 3vh, 26px);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .forbidden-pill {
-      background: rgba(127, 29, 29, 0.82);
-      border: 1px solid rgba(252, 165, 165, 0.45);
-      color: #fee2e2;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: clamp(0.92rem, 2.6vw, 1.3rem);
-      font-weight: 600;
-    }
-
-    .countdown-hint {
-      font-size: 0.96rem;
-      color: rgba(226, 232, 240, 0.72);
-      margin-top: 12px;
-    }
-
-    /* Wspólny ekran OK / PAS (tryb na czas i przerwa w trybie na hasło) */
-    .flash-label {
-      font-size: clamp(2.8rem, 11vw, 5.8rem);
-      font-weight: 900;
-      line-height: 1.05;
-      letter-spacing: 0.02em;
-      color: #ffffff;
-      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.28);
-    }
-
-    .flash-break-info {
-      margin-top: clamp(6px, 1.8vh, 18px);
-    }
-
-    .break-prev-word {
-      font-size: clamp(0.95rem, 2.5vw, 1.15rem);
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.9);
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
-      margin-bottom: clamp(8px, 2vh, 18px);
-    }
-
-    .break-label {
-      font-size: 0.85rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: rgba(255, 255, 255, 0.82);
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-      margin-bottom: 4px;
-    }
-
-    .break-count {
-      font-size: clamp(2.2rem, min(9vw, 14vh), 4.2rem);
-      font-weight: 900;
-      line-height: 1;
-      color: #ffffff;
-      font-variant-numeric: tabular-nums;
-      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.28);
-    }
-
-    .touch-zones {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      z-index: 5;
-    }
-
-    .zone-btn {
-      appearance: none;
-      background: transparent;
-      border: none;
-      padding: 0;
-      margin: 0;
-      cursor: pointer;
-      display: flex;
-      align-items: flex-end;
-      padding-bottom: max(16px, env(safe-area-inset-bottom));
-      font-size: 0.86rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: rgba(255, 255, 255, 0.35);
-    }
-
-    .zone-pass {
-      justify-content: flex-start;
-      padding-left: max(20px, env(safe-area-inset-left));
-    }
-
-    .zone-ok {
-      justify-content: flex-end;
-      padding-right: max(20px, env(safe-area-inset-right));
-    }
-
-    /* Podsumowanie */
-    .score-box {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .score-tile {
-      border-radius: var(--radius);
-      padding: 18px;
-      text-align: center;
-    }
-
-    .score-tile.ok {
-      background: var(--ok-soft);
-      border: 1px solid var(--ok-border);
-    }
-
-    .score-tile.pass {
-      background: var(--pass-soft);
-      border: 1px solid var(--pass-border);
-    }
-
-    .score-num {
-      font-size: 2.4rem;
-      font-weight: 800;
-      line-height: 1;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .score-lbl {
-      font-size: 0.9rem;
-      margin-top: 6px;
-      opacity: 0.9;
-    }
-
-    .log-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .log-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-    }
-
-    .log-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .log-ico {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
-      display: grid;
-      place-items: center;
-      color: #fff;
-      font-size: 0.85rem;
-      font-weight: 700;
-      flex-shrink: 0;
-    }
-
-    .log-ico svg {
-      width: 17px;
-      height: 17px;
-    }
-
-    .log-text {
-      min-width: 0;
-    }
-
-    .log-text strong {
-      display: block;
-      font-size: 1rem;
-      word-break: break-word;
-    }
-
-    .log-text span {
-      display: block;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .toggle-result {
-      appearance: none;
-      border: none;
-      border-radius: 9px;
-      min-width: 80px;
-      padding: 8px 10px;
+      background: rgba(220, 38, 38, 0.15);
+      border: 1px solid rgba(220, 38, 38, 0.45);
+      color: #fca5a5;
       font-weight: 700;
       font-size: 0.88rem;
-      cursor: pointer;
-      color: #fff;
-      flex-shrink: 0;
+      padding: 11px 14px;
+      border-radius: 11px;
+      text-align: center;
     }
 
-    .toggle-result.ok {
-      background: var(--ok);
-    }
-
-    .toggle-result.pass {
-      background: var(--pass);
-    }
-
-    /* Zarządzanie bazą */
-    textarea {
-      width: 100%;
-      min-height: 145px;
-      background: #0f172a;
+    .btn-outline {
+      background: var(--surface);
+      border: 1px solid var(--border);
       color: var(--text);
-      border: 1px solid #475569;
-      border-radius: 10px;
-      padding: 10px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.85rem;
-      resize: vertical;
-    }
-
-    .code-hint {
-      background: #0f172a;
-      border: 1px dashed #475569;
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.78rem;
-      color: #cbd5e1;
-      overflow-x: auto;
-      white-space: nowrap;
-      margin-bottom: 10px;
-    }
-
-    .radio-row {
-      display: flex;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin: 10px 0;
-      font-size: 0.92rem;
-    }
-
-    .radio-row label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-    }
-
-    input[type="file"] {
-      width: 100%;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-
-    .stats-line {
-      color: var(--muted);
-      font-size: 0.9rem;
-      margin-bottom: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 11px 14px;
+      border-radius: 11px;
+      text-align: center;
     }
   </style>
 </head>
 <body>
 
-  <!-- EKRAN 1: MENU -->
-  <section id="screen-menu" class="screen active">
-    <div class="container">
-      <div class="topbar">
-        <div class="brand">
-          <div class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="6" width="18" height="12" rx="3"/>
-              <path d="M8 12h.01M12 12h4"/>
-            </svg>
-          </div>
-          <div>
-            <h1>Czółko</h1>
-            <p class="subtitle">Offline • własna baza haseł</p>
-          </div>
+  <!-- ================= EKRAN GŁÓWNY ================= -->
+  <main id="screen-home">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="5 4 34 34" width="32" height="32" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="20" cy="31.5" rx="13.5" ry="2.2" fill="#0c4a6e" opacity="0.28"/>
+            <path d="M9.5 22.8 C7.6 22.2 6.8 20.4 7.5 18.6 C8.3 20.6 10.6 21.4 13.6 21.1 C16.0 20.8 18.2 20.0 19.8 19.4 C18.6 17.6 18.3 15.0 19.4 12.7 C20.7 9.9 23.8 8.3 26.8 8.8 C29.8 9.3 32.0 11.7 32.2 14.7 C32.3 16.5 31.7 18.2 30.6 19.4 C32.8 21.1 34.0 23.8 33.4 26.5 C32.8 29.5 29.8 31.6 24.4 31.9 C16.5 32.3 10.3 30.6 8.8 26.9 C8.2 25.4 8.5 23.9 9.5 22.8 Z" fill="#facc15" stroke="#a16207" stroke-width="1.4" stroke-linejoin="round"/>
+            <path d="M31.8 13.6 C34.2 13.3 36.4 14.1 36.7 15.5 C37.0 16.9 35.1 17.9 32.4 17.7 C31.7 17.6 31.3 16.9 31.3 15.7 C31.3 14.6 31.4 13.7 31.8 13.6 Z" fill="#f97316" stroke="#9a3412" stroke-width="1.2" stroke-linejoin="round"/>
+            <path d="M32.1 15.8 C33.7 16.0 35.1 15.9 36.1 15.5" fill="none" stroke="#9a3412" stroke-width="0.9" stroke-linecap="round"/>
+            <path d="M13.8 24.6 C15.5 23.1 19.2 22.9 22.0 24.2 C23.8 25.0 24.2 26.6 22.6 27.9 C20.6 29.5 16.4 29.4 14.3 27.9 C12.9 26.9 12.8 25.5 13.8 24.6 Z" fill="#fde047" stroke="#ca8a04" stroke-width="1.2" stroke-linejoin="round"/>
+            <circle cx="27.8" cy="13.4" r="1.7" fill="#1e293b"/>
+            <circle cx="28.3" cy="12.8" r="0.55" fill="#ffffff"/>
+            <path d="M22.5 11.4 C23.8 10.4 25.7 10.1 27.2 10.5" fill="none" stroke="#fef9c3" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M15.4 25.2 C16.9 24.5 18.8 24.4 20.3 24.9" fill="none" stroke="#fef9c3" stroke-width="1.0" stroke-linecap="round"/>
+          </svg>
         </div>
-        <button id="btn-open-db" class="btn btn-sm btn-accent">Baza haseł</button>
+        <h1>CZÓŁKO</h1>
       </div>
+      <button class="icon-btn" id="btn-open-settings" aria-label="Ustawienia">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01A1.65 1.65 0 0 0 9 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </header>
 
-      <div class="card">
-        <h2>Tryb rozgrywki</h2>
-        <div class="mode-grid">
-          <button type="button" class="mode-card" data-mode="classic" id="mode-btn-classic">
-            <span class="mode-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 3h6"/>
-              </svg>
-            </span>
-            <span>
-              <span class="mode-title">Na czas</span>
-              <span class="mode-desc">X sekund na tyle haseł, ile zdążycie</span>
-            </span>
-          </button>
-
-          <button type="button" class="mode-card" data-mode="per_card" id="mode-btn-per-card">
-            <span class="mode-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5M8 17h3"/>
-              </svg>
-            </span>
-            <span>
-              <span class="mode-title">Na hasło</span>
-              <span class="mode-desc">Y pytań, X sekund na każde + przerwa</span>
-            </span>
-          </button>
-        </div>
-
-        <div id="group-classic">
-          <div class="row">
-            <label for="opt-duration" class="row-label">Czas całej rundy</label>
-            <select id="opt-duration">
-              <option value="45">45 sekund</option>
-              <option value="60" selected>60 sekund</option>
-              <option value="90">90 sekund</option>
-              <option value="120">120 sekund</option>
-            </select>
-          </div>
-        </div>
-
-        <div id="group-per-card" class="hidden">
-          <div class="row">
-            <label for="opt-cards-count" class="row-label">Liczba haseł w rundzie</label>
-            <select id="opt-cards-count">
-              <option value="5">5 haseł</option>
-              <option value="10" selected>10 haseł</option>
-              <option value="15">15 haseł</option>
-              <option value="20">20 haseł</option>
-              <option value="30">30 haseł</option>
-            </select>
-          </div>
-          <div class="row">
-            <label for="opt-per-card-time" class="row-label">Czas na jedno hasło</label>
-            <select id="opt-per-card-time">
-              <option value="10">10 sekund</option>
-              <option value="15">15 sekund</option>
-              <option value="20" selected>20 sekund</option>
-              <option value="30">30 sekund</option>
-              <option value="45">45 sekund</option>
-              <option value="60">60 sekund</option>
-            </select>
-          </div>
-          <div class="row">
-            <label for="opt-break-time" class="row-label">Przerwa między hasłami</label>
-            <select id="opt-break-time">
-              <option value="0">Bez przerwy</option>
-              <option value="3">3 sekundy</option>
-              <option value="5" selected>5 sekund</option>
-              <option value="10">10 sekund</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <div class="card" id="card-categories">
-        <h2>Wybierz kategorie</h2>
-        <div id="category-grid" class="cat-grid"></div>
-        <div id="pool-info" class="pool-info"></div>
-      </div>
-
-      <div class="card">
-        <h2>Opcje gry</h2>
-        <div class="row">
-          <label for="opt-difficulty" class="row-label">Poziom haseł</label>
-          <select id="opt-difficulty">
-            <option value="all" selected>Wszystkie</option>
-            <option value="easy">Tylko łatwe (1)</option>
-          </select>
-        </div>
-        <div class="row">
-          <label for="opt-forbidden" class="row-label">
-            Pokaż 3 słowa zakazane
-            <span class="row-hint">Wariant utrudniony (jak Tabu)</span>
-          </label>
-          <input type="checkbox" id="opt-forbidden">
-        </div>
-        <div class="row">
-          <label for="opt-sound" class="row-label">
-            Dźwięki i wibracje
-            <span class="row-hint">Sygnał OK, PAS, odliczanie i koniec rundy</span>
-          </label>
-          <input type="checkbox" id="opt-sound" checked>
-        </div>
-        <div class="row">
-          <label for="opt-tilt" class="row-label">
-            Czujnik pochylenia
-            <span class="row-hint">W dół = OK, w górę = PAS (dotyk działa zawsze)</span>
-          </label>
-          <input type="checkbox" id="opt-tilt" checked>
-        </div>
-        <div class="row">
-          <label for="opt-invert" class="row-label">
-            Odwróć kierunek pochylenia
-            <span class="row-hint">Jeśli telefon zamienia górę z dołem</span>
-          </label>
-          <input type="checkbox" id="opt-invert">
-        </div>
-        <div id="sensor-warning" class="status-note"></div>
-      </div>
-
-      <button id="btn-start" class="btn btn-primary">Start rundy</button>
+    <div id="missing-db-banner" class="alert-banner hidden">
+      <span>Nie wykryto pliku <strong>words_data.js</strong>. Umieść go obok <code>index.html</code> albo wczytaj plik CSV.</span>
+      <button id="btn-banner-csv">Wczytaj CSV</button>
     </div>
+
+    <div class="section-label">Tryb gry</div>
+    <div class="mode-grid">
+      <button class="mode-card" data-mode="time">
+        <span class="tile-icon" style="background: #0284c7;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="10" y1="2" x2="14" y2="2"></line>
+            <line x1="12" y1="14" x2="15" y2="11"></line>
+            <circle cx="12" cy="14" r="8"></circle>
+          </svg>
+        </span>
+        <div>
+          <div class="mode-title">Na czas</div>
+          <div class="mode-desc">Ile zgadniesz w rundzie</div>
+        </div>
+      </button>
+
+      <button class="mode-card" data-mode="words">
+        <span class="tile-icon" style="background: #7c3aed;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="9" y1="6" x2="20" y2="6"></line>
+            <line x1="9" y1="12" x2="20" y2="12"></line>
+            <line x1="9" y1="18" x2="20" y2="18"></line>
+            <circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none"></circle>
+            <circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"></circle>
+            <circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none"></circle>
+          </svg>
+        </span>
+        <div>
+          <div class="mode-title">Na hasło</div>
+          <div class="mode-desc">Limit haseł + przerwy</div>
+        </div>
+      </button>
+    </div>
+
+    <button class="params-toggle" id="btn-toggle-params" type="button" aria-expanded="false" aria-controls="mode-params-panel">
+      <div class="params-toggle-left">
+        <span class="params-toggle-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="6" x2="10" y2="6"></line>
+            <line x1="14" y1="6" x2="20" y2="6"></line>
+            <circle cx="12" cy="6" r="2"></circle>
+            <line x1="4" y1="12" x2="6" y2="12"></line>
+            <line x1="10" y1="12" x2="20" y2="12"></line>
+            <circle cx="8" cy="12" r="2"></circle>
+            <line x1="4" y1="18" x2="14" y2="18"></line>
+            <line x1="18" y1="18" x2="20" y2="18"></line>
+            <circle cx="16" cy="18" r="2"></circle>
+          </svg>
+        </span>
+        <div class="params-toggle-text">
+          <div class="params-toggle-title">Parametry trybu</div>
+          <div class="params-toggle-summary" id="params-summary-text">Czas rundy: 60 s</div>
+        </div>
+      </div>
+      <svg class="params-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="6 9 12 15 18 9"></polyline>
+      </svg>
+    </button>
+
+    <div id="mode-params-panel" class="hidden">
+      <div class="options-box" id="options-time">
+        <div class="opt-row">
+          <div class="opt-row-head"><span>Czas rundy</span></div>
+          <div class="chip-group" data-setting="roundTime">
+            <button class="chip" data-val="45">45 s</button>
+            <button class="chip" data-val="60">60 s</button>
+            <button class="chip" data-val="90">90 s</button>
+            <button class="chip" data-val="120">120 s</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="options-box hidden" id="options-words">
+        <div class="opt-row">
+          <div class="opt-row-head"><span>Liczba haseł w rundzie</span></div>
+          <div class="chip-group" data-setting="wordCount">
+            <button class="chip" data-val="5">5</button>
+            <button class="chip" data-val="10">10</button>
+            <button class="chip" data-val="15">15</button>
+            <button class="chip" data-val="20">20</button>
+            <button class="chip" data-val="30">30</button>
+          </div>
+        </div>
+        <div class="opt-row">
+          <div class="opt-row-head"><span>Czas na jedno hasło</span></div>
+          <div class="chip-group" data-setting="wordTime">
+            <button class="chip" data-val="10">10 s</button>
+            <button class="chip" data-val="15">15 s</button>
+            <button class="chip" data-val="20">20 s</button>
+            <button class="chip" data-val="30">30 s</button>
+            <button class="chip" data-val="45">45 s</button>
+            <button class="chip" data-val="60">60 s</button>
+          </div>
+        </div>
+        <div class="opt-row">
+          <div class="opt-row-head"><span>Przerwa między hasłami</span></div>
+          <div class="chip-group" data-setting="breakTime">
+            <button class="chip" data-val="0">0 s</button>
+            <button class="chip" data-val="3">3 s</button>
+            <button class="chip" data-val="5">5 s</button>
+            <button class="chip" data-val="10">10 s</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">
+      <span>Kategorie (wybierz jedną lub kilka)</span>
+      <span id="cat-count-label">24 + MIX</span>
+    </div>
+    <div class="categories-grid" id="categories-grid"></div>
+  </main>
+
+  <div class="start-bar" id="start-bar">
+    <div class="start-bar-inner">
+      <div class="start-info">
+        <div class="start-cat" id="start-cat-name">MIX (Wszystkie)</div>
+        <div class="start-meta" id="start-meta-text">Na czas • 60 s</div>
+      </div>
+      <button class="btn-start" id="btn-start">START</button>
+    </div>
+  </div>
+
+  <!-- ================= ODLICZANIE ================= -->
+  <section id="screen-countdown" class="stage hidden">
+    <button class="stage-cancel" id="btn-cancel-countdown" aria-label="Anuluj">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <div class="stage-label">Przyłóż telefon do czoła</div>
+    <div class="huge-digit" id="countdown-digit">3</div>
+    <div class="stage-sub" id="countdown-hint">Pochyl w dół = OK &nbsp;•&nbsp; W górę = PAS (lub dotknij prawą / lewą stronę)</div>
   </section>
 
-  <!-- EKRAN 2: GRA -->
-  <section id="screen-game" class="screen">
-    <div class="game-time-track">
-      <div id="game-time-bar" class="game-time-bar"></div>
-    </div>
+  <!-- ================= ROZGRYWKA ================= -->
+  <section id="screen-game" class="stage hidden">
+    <div class="touch-zone left" id="zone-pass" aria-label="PAS"></div>
+    <div class="touch-zone right" id="zone-ok" aria-label="OK"></div>
 
     <div class="game-hud">
-      <div id="hud-timer" class="hud-pill">60</div>
-      <div class="hud-right">
-        <div id="hud-progress" class="hud-pill soft hidden">1/10</div>
-        <div id="hud-score" class="hud-pill">OK: 0</div>
-        <button id="btn-abort" class="hud-btn" title="Przerwij rundę" aria-label="Przerwij rundę">✕</button>
+      <div class="hud-pill" id="hud-timer">60</div>
+      <div class="hud-pill" id="hud-progress">
+        <span class="hud-ok" id="hud-ok-count">OK: 0</span>
+        <span style="opacity:.4">|</span>
+        <span class="hud-pass" id="hud-pass-count">PAS: 0</span>
       </div>
+      <button class="stage-cancel hud-stop" id="btn-stop-game" style="position:static" aria-label="Zakończ rundę">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
     </div>
 
-    <div id="game-play-ui" class="game-center">
-      <div id="game-category" class="game-category hidden"></div>
-      <div id="game-prompt" class="game-prompt">3</div>
-      <div id="game-forbidden" class="forbidden-wrap"></div>
-      <div id="game-subhint" class="countdown-hint">Połóż telefon poziomo na czole, ekranem do znajomych</div>
+    <div class="game-center">
+      <div class="game-cat-tag" id="game-cat-tag">Kategoria</div>
+      <div class="game-word" id="game-word">Hasło</div>
+      <div class="taboo-row" id="game-taboo-row"></div>
     </div>
 
-    <div id="game-flash-ui" class="game-center hidden">
-      <div id="flash-label" class="flash-label">✓ OK</div>
-      <div id="flash-break-info" class="flash-break-info hidden">
-        <div id="break-prev-word" class="break-prev-word"></div>
-        <div class="break-label">Następne hasło za</div>
-        <div id="break-count" class="break-count">5</div>
-      </div>
-    </div>
-
-    <div id="touch-zones" class="touch-zones hidden">
-      <button id="zone-pass" class="zone-btn zone-pass" aria-label="Pas">← PAS</button>
-      <button id="zone-ok" class="zone-btn zone-ok" aria-label="Zgadłem">OK →</button>
+    <div class="game-footer-hint">
+      <span>◀ DOTKNIJ LEWĄ: PAS</span>
+      <span>DOTKNIJ PRAWĄ: OK ▶</span>
     </div>
   </section>
 
-  <!-- EKRAN 3: PODSUMOWANIE -->
-  <section id="screen-summary" class="screen">
-    <div class="container">
-      <div class="topbar">
-        <div>
-          <h1>Koniec rundy</h1>
-          <p id="summary-subtitle" class="subtitle"></p>
-        </div>
-      </div>
-
-      <div class="score-box">
-        <div class="score-tile ok">
-          <div id="sum-ok" class="score-num">0</div>
-          <div class="score-lbl">Trafione</div>
-        </div>
-        <div class="score-tile pass">
-          <div id="sum-pass" class="score-num">0</div>
-          <div class="score-lbl">Pas</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Lista haseł (kliknij wynik, aby poprawić)</h2>
-        <div id="summary-log" class="log-list"></div>
-      </div>
-
-      <button id="btn-next-round" class="btn btn-primary" style="margin-bottom: 10px;">Następna runda</button>
-      <button id="btn-back-menu" class="btn" style="width: 100%;">Wróć do menu</button>
+  <!-- ================= FEEDBACK (OK / PAS / LIMIT) ================= -->
+  <section id="screen-feedback" class="stage hidden">
+    <button class="stage-cancel" id="btn-stop-feedback" aria-label="Zakończ rundę">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <div class="fb-status" id="fb-status">OK</div>
+    <div class="fb-word" id="fb-word">Hasło</div>
+    <div class="fb-break hidden" id="fb-break">
+      <div class="fb-break-label">Następne hasło za</div>
+      <div class="fb-break-digit" id="fb-break-digit">5</div>
     </div>
   </section>
 
-  <!-- EKRAN 4: BAZA HASEŁ -->
-  <section id="screen-db" class="screen">
-    <div class="container">
-      <div class="topbar">
-        <div>
-          <h1>Baza haseł</h1>
-          <p class="subtitle">Import prosto z Excela / Arkuszy Google (CSV) lub JSON</p>
+  <!-- ================= PODSUMOWANIE ================= -->
+  <section id="screen-summary" class="stage hidden">
+    <div class="summary-inner">
+      <div class="summary-score">
+        <div class="summary-title" id="summary-cat">Podsumowanie rundy</div>
+        <div class="summary-big" id="summary-score-main">0 / 0</div>
+        <div class="summary-time" id="summary-time">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 7v5l3 2"></path>
+          </svg>
+          <span id="summary-time-text">Czas rundy: 0 min 00 s</span>
         </div>
-        <button id="btn-close-db" class="btn btn-sm">← Menu</button>
+        <div class="summary-breakdown">
+          <span class="hud-ok" id="summary-ok">OK: 0</span>
+          <span class="hud-pass" id="summary-pass">PAS: 0</span>
+          <span class="hud-limit" id="summary-timeout">LIMIT: 0</span>
+        </div>
+        <div class="stage-sub" style="margin: 10px auto 0; font-size:0.76rem;">Kliknij etykietę przy haśle, aby ręcznie poprawić wynik.</div>
       </div>
 
-      <div class="card">
-        <h2>Stan obecnej bazy</h2>
-        <div id="db-stats" class="stats-line"></div>
-        <div class="btn-row">
-          <button id="btn-export-csv" class="btn btn-sm btn-accent">Eksportuj CSV (Excel)</button>
-          <button id="btn-export-json" class="btn btn-sm">Eksportuj JSON</button>
-          <button id="btn-reset-used-all" class="btn btn-sm">Resetuj zużyte hasła</button>
-          <button id="btn-restore-starter" class="btn btn-sm btn-danger">Przywróć startowe 60</button>
-        </div>
-      </div>
+      <div class="summary-list" id="summary-list"></div>
 
-      <div class="card">
-        <h2>Dodaj lub podmień bazę</h2>
-        <div class="code-hint">Kategoria | Hasło | Trudność (1 lub 2) | Zakazane1 | Zakazane2 | Zakazane3</div>
-        <p class="subtitle" style="margin-bottom: 8px;">Obowiązkowe są tylko 2 pierwsze kolumny. Wiersz nagłówka jest pomijany automatycznie.</p>
-
-        <div class="radio-row">
-          <label><input type="radio" name="import-mode" value="merge" checked> Dodaj / aktualizuj (zachowaj użyte)</label>
-          <label><input type="radio" name="import-mode" value="replace"> Zastąp całą bazę</label>
-        </div>
-
-        <label class="row-label" style="display:block; margin-bottom:6px; font-weight:600;">Opcja A: Wgraj plik (.csv lub .json)</label>
-        <input type="file" id="db-file-input" accept=".csv,.tsv,.txt,.json">
-
-        <label class="row-label" style="display:block; margin:16px 0 6px; font-weight:600;">Opcja B: Wklej wiersze skopiowane z Excela / Arkuszy Google</label>
-        <textarea id="db-paste-area" placeholder="Filmy i seriale	Kiler	1	Pazura	taksówkarz	Siara&#10;Kuchnia	Rosół	1	kura	makaron	marchewka"></textarea>
-
-        <div class="btn-row">
-          <button id="btn-import-paste" class="btn btn-accent">Załaduj wklejony tekst</button>
-        </div>
-
-        <div id="db-message" class="status-ok"></div>
+      <div class="summary-actions">
+        <button class="btn-secondary" id="btn-back-home">Kategorie</button>
+        <button class="btn-primary" id="btn-play-again">Jeszcze raz</button>
       </div>
     </div>
   </section>
+
+  <!-- ================= USTAWIENIA ================= -->
+  <div class="modal-backdrop hidden" id="modal-settings">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2>Ustawienia</h2>
+        <button class="icon-btn" id="btn-close-settings" aria-label="Zamknij">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">Dźwięki</div>
+            <div class="setting-desc">Odliczanie, OK, PAS i koniec rundy</div>
+          </div>
+          <button class="switch" id="sw-sound" role="switch" aria-checked="true"></button>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">Wibracje</div>
+            <div class="setting-desc">Krótkie potwierdzenia podczas gry</div>
+          </div>
+          <button class="switch" id="sw-vibration" role="switch" aria-checked="true"></button>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">Sterowanie pochyleniem</div>
+            <div class="setting-desc">Akcelerometr (oś Z — bez skoku na ±90°)</div>
+          </div>
+          <button class="switch" id="sw-tilt" role="switch" aria-checked="true"></button>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">Odwróć kierunek pochylenia</div>
+            <div class="setting-desc">Włącz, jeśli góra/dół działają odwrotnie</div>
+          </div>
+          <button class="switch" id="sw-invert" role="switch" aria-checked="true"></button>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">Pokaż słowa zakazane</div>
+            <div class="setting-desc">3 podpowiedzi pod głównym hasłem</div>
+          </div>
+          <button class="switch" id="sw-taboo" role="switch" aria-checked="false"></button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <input type="file" id="csv-input" accept=".csv,text/csv" class="hidden" />
+        <button class="btn-outline" id="btn-import-csv">Importuj własną bazę CSV (Kategoria;Hasło;Z1;Z2;Z3)</button>
+        <button class="btn-outline hidden" id="btn-use-builtin">Wróć do wbudowanej bazy words_data.js</button>
+        <button class="btn-danger" id="btn-reset-selected">Wyzeruj historię wybranych kategorii</button>
+        <button class="btn-danger" id="btn-reset-all">Wyzeruj całą historię użytych haseł</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Zewnętrzna baza haseł (4 411 haseł / 24 kategorie) -->
+  <script src="words_data.js"></script>
 
   <script>
     (() => {
-      'use strict';
+      "use strict";
 
-      const STORAGE_CARDS = 'czolko_v1_cards';
-      const STORAGE_USED = 'czolko_v1_used';
-      const STORAGE_SETTINGS = 'czolko_v2_settings';
+      /* ================= STAŁE I KONFIGURACJA ================= */
+      const STORAGE_CARDS = "czolko_v1_cards";
+      const STORAGE_USED = "czolko_v1_used";
+      const STORAGE_SETTINGS = "czolko_v3_settings";
 
-      const FLASH_DURATION_MS = 450;
-
-      const STARTER_RAW = [
-        // Filmy i seriale (10)
-        ['Filmy i seriale', 'Kiler', 1, ['Pazura', 'taksówkarz', 'Siara']],
-        ['Filmy i seriale', 'Shrek', 1, ['ogr', 'osioł', 'bagno']],
-        ['Filmy i seriale', 'Titanic', 1, ['statek', 'góra lodowa', 'DiCaprio']],
-        ['Filmy i seriale', 'Kevin sam w domu', 1, ['święta', 'złodzieje', 'pułapki']],
-        ['Filmy i seriale', 'Ranczo', 1, ['Wilkowyje', 'ławeczka', 'wójt']],
-        ['Filmy i seriale', 'Król Lew', 1, ['Simba', 'Afryka', 'Disney']],
-        ['Filmy i seriale', 'Harry Potter', 1, ['czarodziej', 'Hogwart', 'różdżka']],
-        ['Filmy i seriale', 'Matrix', 1, ['Neo', 'pigułka', 'symulacja']],
-        ['Filmy i seriale', 'Miodowe lata', 2, ['Krawczyk', 'Norek', 'kanalizacja']],
-        ['Filmy i seriale', 'Znachor', 2, ['Wilczur', 'lekarz', 'amnezja']],
-
-        // Kuchnia i jedzenie (10)
-        ['Kuchnia i jedzenie', 'Pierogi ruskie', 1, ['ziemniaki', 'twaróg', 'cebula']],
-        ['Kuchnia i jedzenie', 'Rosół', 1, ['zupa', 'kura', 'makaron']],
-        ['Kuchnia i jedzenie', 'Bigos', 1, ['kapusta', 'kiełbasa', 'garnek']],
-        ['Kuchnia i jedzenie', 'Kotlet schabowy', 1, ['panierka', 'tłuczek', 'ziemniaki']],
-        ['Kuchnia i jedzenie', 'Pączek', 1, ['tłusty czwartek', 'marmolada', 'lukier']],
-        ['Kuchnia i jedzenie', 'Pizza', 1, ['Włochy', 'ser', 'ciasto']],
-        ['Kuchnia i jedzenie', 'Oscypek', 1, ['góry', 'owczy ser', 'Zakopane']],
-        ['Kuchnia i jedzenie', 'Barszcz czerwony', 1, ['buraki', 'Wigilia', 'uszka']],
-        ['Kuchnia i jedzenie', 'Ogórek kiszony', 2, ['słoik', 'koper', 'czosnek']],
-        ['Kuchnia i jedzenie', 'Naleśniki', 1, ['patelnia', 'dżem', 'ciasto']],
-
-        // Miejsca i kraje (10)
-        ['Miejsca i kraje', 'Tatry', 1, ['góry', 'Giewont', 'Zakopane']],
-        ['Miejsca i kraje', 'Morze Bałtyckie', 1, ['plaża', 'parawan', 'fale']],
-        ['Miejsca i kraje', 'Paryż', 1, ['Francja', 'wieża Eiffla', 'bagietka']],
-        ['Miejsca i kraje', 'Egipt', 1, ['piramidy', 'Nil', 'faraon']],
-        ['Miejsca i kraje', 'Mazury', 1, ['jeziora', 'żaglówka', 'komary']],
-        ['Miejsca i kraje', 'Kraków', 1, ['Wawel', 'smok', 'hejnał']],
-        ['Miejsca i kraje', 'Włochy', 1, ['but', 'Rzym', 'pizza']],
-        ['Miejsca i kraje', 'Nowy Jork', 2, ['Statua Wolności', 'Manhattan', 'USA']],
-        ['Miejsca i kraje', 'Zakopane', 1, ['Krupówki', 'górale', 'Tatry']],
-        ['Miejsca i kraje', 'Japonia', 2, ['sushi', 'Tokio', 'kwitnąca wiśnia']],
-
-        // Przedmioty (10)
-        ['Przedmioty', 'Pralka', 1, ['bielizna', 'proszek', 'wirowanie']],
-        ['Przedmioty', 'Parasol', 1, ['deszcz', 'mokry', 'składany']],
-        ['Przedmioty', 'Mikrofalówka', 1, ['podgrzewać', 'obiad', 'talerz']],
-        ['Przedmioty', 'Odkurzacz', 1, ['dywan', 'kurz', 'worek']],
-        ['Przedmioty', 'Korkociąg', 2, ['wino', 'butelka', 'korek']],
-        ['Przedmioty', 'Pilot do telewizora', 1, ['przyciski', 'kanał', 'bateria']],
-        ['Przedmioty', 'Szczoteczka do zębów', 1, ['pasta', 'łazienka', 'piana']],
-        ['Przedmioty', 'Latarka', 1, ['ciemno', 'światło', 'baterie']],
-        ['Przedmioty', 'Toster', 2, ['chleb', 'grzanka', 'śniadanie']],
-        ['Przedmioty', 'Termos', 2, ['herbata', 'ciepły', 'góry']],
-
-        // Zawody i czynności (10)
-        ['Zawody i czynności', 'Strażak', 1, ['pożar', 'wąż', 'woda']],
-        ['Zawody i czynności', 'Dentysta', 1, ['zęby', 'borowanie', 'fotel']],
-        ['Zawody i czynności', 'Kierowca autobusu', 1, ['kierownica', 'przystanek', 'pasażer']],
-        ['Zawody i czynności', 'Hydraulik', 1, ['rury', 'kran', 'przeciek']],
-        ['Zawody i czynności', 'Kucharz', 1, ['garnek', 'fartuch', 'jedzenie']],
-        ['Zawody i czynności', 'Fryzjer', 1, ['nożyczki', 'włosy', 'maszynka']],
-        ['Zawody i czynności', 'Mycie okien', 1, ['szyba', 'ścierka', 'płyn']],
-        ['Zawody i czynności', 'Wędkowanie', 2, ['ryba', 'wędka', 'robak']],
-        ['Zawody i czynności', 'Jazda na nartach', 1, ['stok', 'śnieg', 'kijki']],
-        ['Zawody i czynności', 'Prasowanie', 2, ['żelazko', 'koszula', 'para']],
-
-        // Zwierzęta (10)
-        ['Zwierzęta', 'Bóbr', 1, ['tama', 'drewno', 'ogon']],
-        ['Zwierzęta', 'Żyrafa', 1, ['długa szyja', 'cętki', 'Afryka']],
-        ['Zwierzęta', 'Pingwin', 1, ['Antarktyda', 'czarno-biały', 'lód']],
-        ['Zwierzęta', 'Kameleon', 2, ['kolor', 'język', 'jaszczurka']],
-        ['Zwierzęta', 'Borsuk', 2, ['nora', 'paski', 'las']],
-        ['Zwierzęta', 'Struś', 2, ['piasek', 'ptak', 'jajo']],
-        ['Zwierzęta', 'Delfin', 1, ['morze', 'inteligentny', 'fala']],
-        ['Zwierzęta', 'Jeż', 1, ['kolce', 'jabłko', 'las']],
-        ['Zwierzęta', 'Krab', 2, ['szczypce', 'morze', 'bokiem']],
-        ['Zwierzęta', 'Bocian', 1, ['gniazdo', 'żaba', 'wiosna']]
+      const DEFAULT_CATEGORIES = [
+        "Ciało i zdrowie",
+        "Dom i ogród",
+        "Europa",
+        "Filmy",
+        "Geografia",
+        "Historia",
+        "Książki",
+        "Kuchnia",
+        "Marki",
+        "Moda i ubrania",
+        "Motoryzacja i transport",
+        "Muzyka",
+        "Nauka i technologia",
+        "Pieniądze, zakupy i biznes",
+        "Podróże i wakacje",
+        "Polska",
+        "Popkultura 90/2000",
+        "Rośliny",
+        "Seriale i bajki",
+        "Sport",
+        "Sztuka i kultura",
+        "Varia",
+        "Zawody",
+        "Zwierzęta"
       ];
 
-      // Wbudowane grafiki SVG (zaufane stałe, 100% offline)
-      const ICON_SVGS = {
-        mix: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>',
-        film: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8z"/><path d="m4 11-1-4 17-3 1 4-17 3z"/><path d="m8 6 2 4M14 5l2 4"/></svg>',
-        cartoon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="m8 3 4 4 4-4"/><circle cx="9.2" cy="13.2" r="1" fill="currentColor"/><circle cx="14.8" cy="13.2" r="1" fill="currentColor"/><path d="M9.5 16.5a3.5 3.5 0 0 0 5 0"/></svg>',
-        food: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h18"/><path d="M5 17a7 7 0 0 1 14 0"/><path d="M12 10V7"/><path d="M10 7h4"/></svg>',
-        place: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.3"/></svg>',
-        work: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>',
-        object: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.5.4.8 1 .9 1.7h5.4c.1-.7.4-1.3.9-1.7A6 6 0 0 0 12 3z"/></svg>',
-        animal: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="7" cy="9" r="1.9"/><circle cx="10.4" cy="5.8" r="1.9"/><circle cx="14.6" cy="5.8" r="1.9"/><circle cx="18" cy="9" r="1.9"/><path d="M12.5 11.2c-2.8 0-5.1 2.5-5.1 5 0 2 1.5 3.1 3.2 3.1.8 0 1.4-.3 1.9-.3s1.1.3 1.9.3c1.7 0 3.2-1.1 3.2-3.1 0-2.5-2.3-5-5.1-5z"/></svg>',
-        music: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
-        sport: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v5a6 6 0 0 1-12 0V4z"/><path d="M6 6H3v2a3 3 0 0 0 3 3M18 6h3v2a3 3 0 0 1-3 3"/><path d="M12 15v4M8 21h8"/></svg>',
-        person: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>',
-        book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h7a3 3 0 0 1 3 3v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v11a3 3 0 0 1 3-3h7z"/></svg>',
-        quote: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11h3v6H4v-5a6 6 0 0 1 5-6"/><path d="M17 11h3v6h-6v-5a6 6 0 0 1 5-6"/></svg>',
-        game: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="11" rx="4"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="15.5" cy="11.5" r="0.9" fill="currentColor"/><circle cx="17.8" cy="13.8" r="0.9" fill="currentColor"/></svg>',
-        tag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2" fill="currentColor"/></svg>',
-        leaf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.8-5.4 5.1-6C9.5 14.5 12 13 13 12"/></svg>',
-        clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
-        gift: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12h14v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8z"/><path d="M12 8v13"/><path d="M12 8H8.5a2.5 2.5 0 1 1 0-5C11 3 12 8 12 8zM12 8h3.5a2.5 2.5 0 1 0 0-5C13 3 12 8 12 8z"/></svg>',
-        spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>'
-      };
-
-      const FALLBACK_PALETTES = [
-        ['#06b6d4', '#2563eb'],
-        ['#f97316', '#e11d48'],
-        ['#10b981', '#0d9488'],
-        ['#a855f7', '#6366f1'],
-        ['#eab308', '#f97316'],
-        ['#ec4899', '#8b5cf6']
-      ];
-
-      function getCategoryVisual(categoryName) {
-        if (categoryName === '__MIX__') {
-          return { icon: 'mix', c1: '#38bdf8', c2: '#818cf8' };
-        }
-        const k = normalizeKey(categoryName);
-        if (/(bajk|kreskow|animac)/.test(k)) return { icon: 'cartoon', c1: '#f472b6', c2: '#e11d48' };
-        if (/(film|serial|kino|tv|telewiz)/.test(k)) return { icon: 'film', c1: '#f43f5e', c2: '#be123c' };
-        if (/(kuchni|jedzen|potraw|gotow|smak|napoj|deser)/.test(k)) return { icon: 'food', c1: '#f59e0b', c2: '#ea580c' };
-        if (/(miejsc|kraj|geograf|miast|podroz|swiat|panstw)/.test(k)) return { icon: 'place', c1: '#06b6d4', c2: '#0284c7' };
-        if (/sport/.test(k)) return { icon: 'sport', c1: '#22c55e', c2: '#059669' };
-        if (/(zawod|czynn|prac|hobb)/.test(k)) return { icon: 'work', c1: '#8b5cf6', c2: '#6366f1' };
-        if (/(przedmiot|rzeczy|dom|sprzet|narzedz|agd)/.test(k)) return { icon: 'object', c1: '#3b82f6', c2: '#1d4ed8' };
-        if (/(zwierz|faun|ptak|pies|kot|las)/.test(k)) return { icon: 'animal', c1: '#10b981', c2: '#16a34a' };
-        if (/(muzyk|piosen|hit|zespol|album)/.test(k)) return { icon: 'music', c1: '#ec4899', c2: '#9333ea' };
-        if (/(osob|gwiazd|ludzi|aktor|postac|celebry)/.test(k)) return { icon: 'person', c1: '#f97316', c2: '#dc2626' };
-        if (/(przyslow|powiedzen|cytat)/.test(k)) return { icon: 'quote', c1: '#fbbf24', c2: '#d97706' };
-        if (/(ksiaz|lektur|literat)/.test(k)) return { icon: 'book', c1: '#eab308', c2: '#ca8a04' };
-        if (/(gr|komput|tech|intern)/.test(k)) return { icon: 'game', c1: '#6366f1', c2: '#4f46e5' };
-        if (/(mark|firm|sklep|log)/.test(k)) return { icon: 'tag', c1: '#14b8a6', c2: '#0284c7' };
-        if (/(roslin|przyrod|ogrod|nauk)/.test(k)) return { icon: 'leaf', c1: '#22c55e', c2: '#15803d' };
-        if (/(hist|dawno|czas|przesz|wydarz)/.test(k)) return { icon: 'clock', c1: '#d97706', c2: '#92400e' };
-        if (/(swiet|wigi|imprez|okaz|tradyc)/.test(k)) return { icon: 'gift', c1: '#ef4444', c2: '#b91c1c' };
-        if (/(popkult|mem|lata)/.test(k)) return { icon: 'spark', c1: '#a855f7', c2: '#ec4899' };
-
-        let h = 0;
-        for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0;
-        const [c1, c2] = FALLBACK_PALETTES[h % FALLBACK_PALETTES.length];
-        const initials = String(categoryName || '?').trim().slice(0, 2).toUpperCase();
-        return { icon: null, initials, c1, c2 };
-      }
-
-      function setIconContent(el, visual) {
-        if (visual.icon && ICON_SVGS[visual.icon]) {
-          el.innerHTML = ICON_SVGS[visual.icon];
-        } else {
-          el.textContent = visual.initials || '?';
-        }
-      }
-
-      function normalizeKey(str) {
-        return String(str || '')
-          .toLowerCase()
-          .normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, '')
-          .replace(/ł/g, 'l')
-          .replace(/[^a-z0-9]+/g, ' ')
-          .trim();
-      }
-
-      function makeId(category, prompt) {
-        const input = `${normalizeKey(category)}|${normalizeKey(prompt)}`;
-        let hash = 0x811c9dc5;
-        for (let i = 0; i < input.length; i++) {
-          hash ^= input.charCodeAt(i);
-          hash = Math.imul(hash, 0x01000193);
-        }
-        return 'c_' + (hash >>> 0).toString(36);
-      }
-
-      function buildStarterCards() {
-        return STARTER_RAW.map(([category, prompt, difficulty, forbidden]) => ({
-          id: makeId(category, prompt),
-          category,
-          prompt,
-          difficulty,
-          forbidden: Array.isArray(forbidden) ? forbidden.slice(0, 3) : []
-        }));
-      }
-
-      function safeRead(key, fallback) {
-        try {
-          const raw = localStorage.getItem(key);
-          return raw ? JSON.parse(raw) : fallback;
-        } catch {
-          return fallback;
-        }
-      }
-
-      function safeWrite(key, value) {
-        try {
-          localStorage.setItem(key, JSON.stringify(value));
-        } catch {
-          // tryb prywatny / brak miejsca
-        }
-      }
-
-      // Stan aplikacji
-      let cards = safeRead(STORAGE_CARDS, null);
-      if (!Array.isArray(cards) || cards.length === 0) {
-        cards = buildStarterCards();
-        safeWrite(STORAGE_CARDS, cards);
-      }
-
-      let usedIds = new Set(safeRead(STORAGE_USED, []));
-
-      const defaultSettings = {
-        gameMode: 'classic',      // 'classic' | 'per_card'
-        duration: 60,             // dla 'classic'
-        perCardTime: 20,          // dla 'per_card'
-        cardsPerRound: 10,        // dla 'per_card'
-        breakTime: 5,             // 0 | 3 | 5 | 10 sekund przerwy (domyślnie 5)
-        difficulty: 'all',
-        showForbidden: false,
+      // Domyślne ustawienia suwaków zgodne ze screenem
+      const DEFAULT_SETTINGS = {
+        mode: "time",
+        roundTime: 60,
+        wordCount: 10,
+        wordTime: 30,
+        breakTime: 5,
         sound: true,
+        vibration: true,
         tiltEnabled: true,
-        invertTilt: false,
-        mixSelected: false,       // brak domyślnego zaznaczenia
-        selectedCategories: []
+        tiltInvert: true,
+        showTaboo: false,
+        selectedCategories: ["MIX"],
+        useCustomDeck: false
       };
 
-      const savedSettings = safeRead(STORAGE_SETTINGS, {});
-      let settings = Object.assign({}, defaultSettings, savedSettings && typeof savedSettings === 'object' ? savedSettings : {});
-      if (!Array.isArray(settings.selectedCategories)) settings.selectedCategories = [];
-      settings.mixSelected = Boolean(settings.mixSelected);
-      if (![0, 3, 5, 10].includes(Number(settings.breakTime))) settings.breakTime = 5;
-      else settings.breakTime = Number(settings.breakTime);
+      /* ================= IKONY SVG ================= */
+      const SVG = (inner) =>
+        `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+
+      const MIX_COLOR = "#2563eb";
+      const MIX_ICON = SVG(
+        `<path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/>`
+      );
+
+      // Stylizowany Orzeł Biały w koronie na biało-czerwonym tle flagi
+      const POLSKA_EAGLE_SVG = `
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <g transform="translate(0, 0.5)" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M21 28 L16.2 33.8 L13.4 33.0 M16.2 33.8 L15.0 36.2 M16.2 33.8 L17.9 35.8 M16.2 33.8 L18.2 32.8" fill="none" stroke="#b45309" stroke-width="1.9"/>
+            <path d="M27 28 L31.8 33.8 L34.6 33.0 M31.8 33.8 L33.0 36.2 M31.8 33.8 L30.1 35.8 M31.8 33.8 L29.8 32.8" fill="none" stroke="#b45309" stroke-width="1.9"/>
+            <path d="M21 28 L16.2 33.8 L13.4 33.0 M16.2 33.8 L15.0 36.2 M16.2 33.8 L17.9 35.8" fill="none" stroke="#facc15" stroke-width="0.9"/>
+            <path d="M27 28 L31.8 33.8 L34.6 33.0 M31.8 33.8 L33.0 36.2 M31.8 33.8 L30.1 35.8" fill="none" stroke="#facc15" stroke-width="0.9"/>
+            <path d="M24 39.2 L22.3 37.2 L20.0 38.4 L21.0 35.2 L18.4 36.0 L21.3 29.8 C19.6 28.8 18.6 27.1 18.3 25.0 L16.3 24.1 L13.0 25.2 L14.7 22.8 L9.2 23.0 L12.4 20.8 L6.4 19.6 L11.1 18.0 L5.2 15.8 L11.2 15.2 L6.5 11.4 L13.2 13.0 L9.8 8.8 C14.3 9.7 17.7 12.1 19.5 16.0 C20.2 14.9 20.6 13.6 20.4 12.2 C19.8 11.5 19.4 10.6 19.5 9.8 L17.9 9.7 C18.4 8.3 19.8 7.5 21.8 7.5 C24.2 7.5 25.8 9.0 25.9 11.2 C26.0 13.1 26.8 14.8 28.5 16.0 C30.3 12.1 33.7 9.7 38.2 8.8 L34.8 13.0 L41.5 11.4 L36.8 15.2 L42.8 15.8 L36.9 18.0 L41.6 19.6 L35.6 20.8 L38.8 23.0 L33.3 22.8 L35.0 25.2 L31.7 24.1 L29.7 25.0 C29.4 27.1 28.4 28.8 26.7 29.8 L29.6 36.0 L27.0 35.2 L28.0 38.4 L25.7 37.2 Z" fill="#ffffff" stroke="#881337" stroke-width="1.15"/>
+            <path d="M19.2 9.0 L16.0 10.2 L17.4 11.2 L19.4 10.4 Z" fill="#facc15" stroke="#92400e" stroke-width="0.65"/>
+            <path d="M20.2 7.6 L19.4 4.8 L21.2 6.0 L22.5 4.0 L23.8 6.0 L25.6 4.8 L24.8 7.6 Z" fill="#facc15" stroke="#92400e" stroke-width="0.7"/>
+            <path d="M22.5 3.8 L22.5 2.5 M21.9 3.1 L23.1 3.1" stroke="#92400e" stroke-width="0.7"/>
+            <path d="M19.4 18.3 C16.0 16.4 12.6 14.3 10.6 11.8" fill="none" stroke="#eab308" stroke-width="1.0"/>
+            <path d="M28.6 18.3 C32.0 16.4 35.4 14.3 37.4 11.8" fill="none" stroke="#eab308" stroke-width="1.0"/>
+            <circle cx="21.0" cy="9.4" r="0.65" fill="#1e293b"/>
+            <path d="M21.8 20.5 Q24 22.0 26.2 20.5 M21.2 23.0 Q24 24.7 26.8 23.0 M22.0 25.5 Q24 27.0 26.0 25.5" fill="none" stroke="#cbd5e1" stroke-width="0.7"/>
+          </g>
+        </svg>
+      `;
+
+      const CATEGORY_META = {
+        "Ciało i zdrowie": {
+          color: "#ef4444",
+          icon: SVG(`<path d="M19.5 12.6 12 20l-7.5-7.4a5 5 0 0 1 7.1-7.1l.4.4.4-.4a5 5 0 0 1 7.1 7.1z"/><path d="M3.5 12h4l1.5-3 2.5 6 1.5-3h3.5"/>`)
+        },
+        "Dom i ogród": {
+          color: "#16a34a",
+          icon: SVG(`<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/>`)
+        },
+        "Europa": {
+          color: "#2563eb",
+          icon: SVG(`<circle cx="12" cy="12" r="9"/><circle cx="12" cy="6.2" r="0.8" fill="currentColor" stroke="none"/><circle cx="16.1" cy="7.9" r="0.8" fill="currentColor" stroke="none"/><circle cx="17.8" cy="12" r="0.8" fill="currentColor" stroke="none"/><circle cx="16.1" cy="16.1" r="0.8" fill="currentColor" stroke="none"/><circle cx="12" cy="17.8" r="0.8" fill="currentColor" stroke="none"/><circle cx="7.9" cy="16.1" r="0.8" fill="currentColor" stroke="none"/><circle cx="6.2" cy="12" r="0.8" fill="currentColor" stroke="none"/><circle cx="7.9" cy="7.9" r="0.8" fill="currentColor" stroke="none"/>`)
+        },
+        "Filmy": {
+          color: "#7c3aed",
+          icon: SVG(`<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M3 9 20 5l1 4H3z"/><path d="m7 8 1.5 2"/><path d="m12 6.8 1.5 2.2"/>`)
+        },
+        "Geografia": {
+          color: "#0891b2",
+          icon: SVG(`<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a13.5 13.5 0 0 1 0 18"/><path d="M12 3a13.5 13.5 0 0 0 0 18"/>`)
+        },
+        "Historia": {
+          color: "#b45309",
+          icon: SVG(`<path d="M6 3h12"/><path d="M6 21h12"/><path d="M7 3v4a5 5 0 0 0 5 5 5 5 0 0 0 5-5V3"/><path d="M7 21v-4a5 5 0 0 1 5-5 5 5 0 0 1 5 5v4"/>`)
+        },
+        "Książki": {
+          color: "#9333ea",
+          icon: SVG(`<path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v17H4.5A2.5 2.5 0 0 0 2 22z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v17h7.5a2.5 2.5 0 0 1 2.5 2z"/>`)
+        },
+        "Kuchnia": {
+          color: "#ea580c",
+          icon: SVG(`<path d="M6 3v7a2 2 0 0 0 4 0V3"/><path d="M8 3v18"/><path d="M17 3c-1.8 0-3 2-3 5v4h3v9"/>`)
+        },
+        "Marki": {
+          color: "#0ea5e9",
+          icon: SVG(`<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V4h9l8.6 8.6a1.1 1.1 0 0 1 0 .8z"/><circle cx="7.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/>`)
+        },
+        "Moda i ubrania": {
+          color: "#db2777",
+          icon: SVG(`<path d="M12 6a2 2 0 1 0-2-2"/><path d="M12 6v2l9 7a1.5 1.5 0 0 1-.9 2.7H3.9A1.5 1.5 0 0 1 3 15l9-7z"/>`)
+        },
+        "Motoryzacja i transport": {
+          color: "#dc2626",
+          icon: SVG(`<path d="M4 13l2-5h12l2 5"/><rect x="3" y="13" width="18" height="5" rx="1.5"/><circle cx="7" cy="18" r="2" fill="currentColor" stroke="none"/><circle cx="17" cy="18" r="2" fill="currentColor" stroke="none"/>`)
+        },
+        "Muzyka": {
+          color: "#6366f1",
+          icon: SVG(`<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>`)
+        },
+        "Nauka i technologia": {
+          color: "#0d9488",
+          icon: SVG(`<path d="M9 3h6"/><path d="M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M8.5 15h7"/>`)
+        },
+        "Pieniądze, zakupy i biznes": {
+          color: "#15803d",
+          icon: SVG(`<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6.5 9.5v5"/><path d="M17.5 9.5v5"/>`)
+        },
+        "Podróże i wakacje": {
+          color: "#0284c7",
+          icon: SVG(`<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>`)
+        },
+        "Polska": {
+          color: "#dc143c",
+          isFlag: true,
+          icon: POLSKA_EAGLE_SVG
+        },
+        "Popkultura 90/2000": {
+          color: "#c026d3",
+          icon: SVG(`<path d="M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7z"/><path d="M19 3v3"/><path d="M17.5 4.5h3"/><path d="M5 17v2.5"/><path d="M3.8 18.3h2.4"/>`)
+        },
+        "Rośliny": {
+          color: "#65a30d",
+          icon: SVG(`<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12"/>`)
+        },
+        "Seriale i bajki": {
+          color: "#4f46e5",
+          icon: SVG(`<rect x="3" y="7" width="18" height="13" rx="2"/><path d="m8 3 4 4 4-4"/><circle cx="17.5" cy="11.5" r="0.9" fill="currentColor" stroke="none"/><path d="M6.5 11h7"/><path d="M6.5 15h7"/>`)
+        },
+        "Sport": {
+          color: "#d97706",
+          icon: SVG(`<path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3"/><path d="M17 6h3v2a3 3 0 0 1-3 3"/>`)
+        },
+        "Sztuka i kultura": {
+          color: "#be185d",
+          icon: SVG(`<path d="M12 3a9 9 0 1 0 0 18 2 2 0 0 0 1.4-3.4 1.6 1.6 0 0 1 1.2-2.6h2.4a4 4 0 0 0 4-4C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="11" cy="7.5" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor" stroke="none"/>`)
+        },
+        "Varia": {
+          color: "#5b21b6",
+          icon: SVG(`<rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><circle cx="16.8" cy="7.2" r="3.3"/><path d="M7.2 13.8 11 20H3.5z"/><path d="M16.8 13.8v6.4"/><path d="M13.6 17h6.4"/>`)
+        },
+        "Zawody": {
+          color: "#0f766e",
+          icon: SVG(`<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/>`)
+        },
+        "Zwierzęta": {
+          color: "#ca8a04",
+          icon: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6.2" cy="9.5" r="2.1"/><circle cx="10.3" cy="6.2" r="2.1"/><circle cx="15.2" cy="6.4" r="2.1"/><circle cx="18.6" cy="10.1" r="2.0"/><path d="M12.2 11c-3.1 0-5.7 2.5-5.7 5.2 0 1.8 1.3 3 3.1 3 1.1 0 1.8-.5 2.6-.5s1.5.5 2.6.5c1.8 0 3.1-1.2 3.1-3 0-2.7-2.6-5.2-5.7-5.2z"/></svg>`
+        }
+      };
+
+      const FALLBACK_COLORS = [
+        "#2563eb", "#0891b2", "#0d9488", "#16a34a",
+        "#ca8a04", "#ea580c", "#dc2626", "#db2777",
+        "#9333ea", "#6366f1"
+      ];
+
+      function getCategoryMeta(cat) {
+        if (CATEGORY_META[cat]) return CATEGORY_META[cat];
+        // Dopasowanie po przedrostku dla ewentualnych własnych nazw z CSV
+        const lower = String(cat || "").toLowerCase();
+        for (const [key, meta] of Object.entries(CATEGORY_META)) {
+          const kl = key.toLowerCase();
+          if (lower.startsWith(kl) || kl.startsWith(lower)) return meta;
+        }
+        let hash = 0;
+        for (let i = 0; i < lower.length; i++) hash = (hash * 31 + lower.charCodeAt(i)) >>> 0;
+        return {
+          color: FALLBACK_COLORS[hash % FALLBACK_COLORS.length],
+          icon: SVG(`<path d="M12 3l2.2 5.2L20 10l-4.4 3.7L17 20l-5-3-5 3 1.4-6.3L4 10l5.8-1.8z"/>`)
+        };
+      }
+
+      /* ================= STAN APLIKACJI ================= */
+      let settings = loadSettings();
+      let allCards = [];
+      let sortedCategories = [];
+      let cardsByCat = new Map();
+      let usedSet = loadUsed();
+      let dbMissing = false;
+      let modeParamsOpen = false; // Domyślnie zwinięty pasek parametrów trybu
 
       // Stan rundy
-      let phase = 'idle'; // idle | countdown | playing | classic_flash | break | transition | summary
-      let deck = [];
-      let targetCardCount = 10;
+      let activeDeck = [];
+      let activeCursor = 0;
       let currentCard = null;
-      let roundLog = [];
-      let phaseTimer = null;
-      let phaseEndAt = 0;
-      let phaseTotalMs = 1;
-      let lastShownSec = -1;
-      let flashTimeout = null;
-      let audioCtx = null;
+      let roundResults = [];     // [{ id, cat, word, status: 'ok'|'pass'|'timeout' }]
+      let roundActive = false;
+      let roundTimerId = null;
+      let countdownTimerId = null;
+      let feedbackTimerId = null;
+      let timeLeft = 0;
+      let okCount = 0;
+      let passCount = 0;
+      let roundStartMs = null;
+      let roundElapsedSec = 0;
       let wakeLock = null;
+      let gamePhase = "home";    // home | countdown | playing | feedback | summary
 
-      // Czujnik pochylenia (akcelerometr osi Z)
-      const TILT_NEUTRAL = 3.0;
-      const TILT_TRIGGER = 5.6;
-      const TILT_COOLDOWN_MS = 850;
-      const TOUCH_COOLDOWN_MS = 350;
-      let smoothZ = 0;
-      let motionReady = false;
+      // Stan akcelerometru (oś Z — bez skoku gamma ±90°)
+      let motionListenerBound = false;
+      let neutralZ = 0;
+      let calSamples = [];
       let tiltArmed = true;
-      let lastActionTime = 0;
-      let motionListenerActive = false;
+      let lastActionTs = 0;
 
-      // Elementy DOM
-      const $ = (id) => document.getElementById(id);
-      const screens = {
-        menu: $('screen-menu'),
-        game: $('screen-game'),
-        summary: $('screen-summary'),
-        db: $('screen-db')
-      };
+      /* ================= AUDIO / WIBRACJE ================= */
+      let audioCtx = null;
 
-      function showScreen(name) {
-        Object.values(screens).forEach((el) => el.classList.remove('active'));
-        screens[name].classList.add('active');
-        if (name === 'menu') {
-          updateSensorNote();
-          renderModeSettings();
-          renderCategories();
-        } else if (name === 'db') {
-          renderDbStats();
-        }
-      }
-
-      function saveSettings() { safeWrite(STORAGE_SETTINGS, settings); }
-      function saveUsed() { safeWrite(STORAGE_USED, Array.from(usedIds)); }
-      function saveCards() { safeWrite(STORAGE_CARDS, cards); }
-
-      // Web Audio API (100% offline)
       function ensureAudio() {
-        if (!settings.sound) return;
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
-        if (!audioCtx) audioCtx = new AC();
-        if (audioCtx.state === 'suspended') {
+        if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
           audioCtx.resume().catch(() => {});
         }
       }
 
-      function playTone(freq, duration, type = 'sine', volume = 0.25, delay = 0) {
-        if (!settings.sound || !audioCtx) return;
+      function playTone(freq, durationMs, type = "sine", gainVal = 0.12, delayMs = 0) {
+        if (!settings.sound) return;
+        ensureAudio();
+        if (!audioCtx) return;
+        const start = audioCtx.currentTime + delayMs / 1000;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(gainVal, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + durationMs / 1000);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + durationMs / 1000 + 0.02);
+      }
+
+      const SFX = {
+        tick: () => playTone(620, 75, "sine", 0.09),
+        go: () => { playTone(880, 120, "triangle", 0.14); playTone(1174, 180, "triangle", 0.12, 95); },
+        ok: () => { playTone(587, 90, "triangle", 0.15); playTone(880, 170, "triangle", 0.15, 75); },
+        pass: () => { playTone(310, 130, "sawtooth", 0.09); playTone(220, 190, "sawtooth", 0.08, 90); },
+        end: () => { playTone(523, 140, "sine", 0.13); playTone(392, 160, "sine", 0.12, 130); playTone(330, 260, "sine", 0.11, 270); }
+      };
+
+      function vibrate(pattern) {
+        if (!settings.vibration || !navigator.vibrate) return;
+        try { navigator.vibrate(pattern); } catch (_) {}
+      }
+
+      /* ================= STORAGE ================= */
+      function loadSettings() {
         try {
-          const now = audioCtx.currentTime + delay;
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, now);
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.linearRampToValueAtTime(volume, now + 0.012);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + duration + 0.02);
-        } catch {
-          // ignoruj
-        }
-      }
-
-      function playSound(kind) {
-        if (kind === 'correct') {
-          playTone(523.25, 0.14, 'triangle', 0.28, 0);
-          playTone(783.99, 0.22, 'triangle', 0.30, 0.09);
-          navigator.vibrate?.(70);
-        } else if (kind === 'pass') {
-          playTone(260, 0.14, 'sawtooth', 0.14, 0);
-          playTone(185, 0.20, 'sawtooth', 0.16, 0.09);
-          navigator.vibrate?.([55, 40, 55]);
-        } else if (kind === 'timeout') {
-          playTone(220, 0.16, 'sawtooth', 0.18, 0);
-          playTone(150, 0.28, 'sawtooth', 0.20, 0.14);
-          navigator.vibrate?.([110, 50, 110]);
-        } else if (kind === 'tick') {
-          playTone(660, 0.075, 'sine', 0.2, 0);
-        } else if (kind === 'break_tick') {
-          playTone(440, 0.06, 'sine', 0.12, 0);
-        } else if (kind === 'go') {
-          playTone(880, 0.24, 'triangle', 0.3, 0);
-        } else if (kind === 'end') {
-          playTone(587.33, 0.28, 'triangle', 0.28, 0);
-          playTone(440, 0.30, 'triangle', 0.28, 0.20);
-          playTone(329.63, 0.48, 'triangle', 0.30, 0.40);
-          navigator.vibrate?.([150, 70, 150, 70, 260]);
-        }
-      }
-
-      // Kategorie i pula
-      function hasAnySelection() {
-        return Boolean(settings.mixSelected) || settings.selectedCategories.length > 0;
-      }
-
-      function getUniqueCategories() {
-        const set = new Set(cards.map((c) => c.category));
-        return Array.from(set).sort((a, b) => a.localeCompare(b, 'pl'));
-      }
-
-      function matchesDifficulty(card) {
-        return settings.difficulty === 'all' || Number(card.difficulty) <= 1;
-      }
-
-      function getFilteredPool(includeUsed = false) {
-        if (!hasAnySelection()) return [];
-        const isMix = Boolean(settings.mixSelected);
-        const cats = settings.selectedCategories;
-        return cards.filter((c) => {
-          const catOk = isMix || cats.includes(c.category);
-          const diffOk = matchesDifficulty(c);
-          const usedOk = includeUsed || !usedIds.has(c.id);
-          return catOk && diffOk && usedOk;
-        });
-      }
-
-      function renderModeSettings() {
-        const isPerCard = settings.gameMode === 'per_card';
-        $('mode-btn-classic').classList.toggle('active', !isPerCard);
-        $('mode-btn-per-card').classList.toggle('active', isPerCard);
-        $('group-classic').classList.toggle('hidden', isPerCard);
-        $('group-per-card').classList.toggle('hidden', !isPerCard);
-      }
-
-      function createCategoryTile({ name, displayName, unused, total, selected, isMix }) {
-        const visual = getCategoryVisual(name);
-        const pct = total > 0 ? Math.round((unused / total) * 100) : 0;
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'cat-tile';
-        if (isMix) btn.classList.add('mix');
-        if (selected) btn.classList.add('selected');
-        if (unused === 0 && total > 0) btn.classList.add('empty');
-        btn.style.setProperty('--cat-c1', visual.c1);
-        btn.style.setProperty('--cat-c2', visual.c2);
-
-        const iconEl = document.createElement('div');
-        iconEl.className = 'cat-icon';
-        setIconContent(iconEl, visual);
-
-        const checkEl = document.createElement('div');
-        checkEl.className = 'cat-check';
-        checkEl.textContent = '✓';
-
-        const bodyEl = document.createElement('div');
-        bodyEl.className = 'cat-body';
-
-        const titleEl = document.createElement('span');
-        titleEl.className = 'cat-name';
-        titleEl.textContent = displayName;
-
-        const metaEl = document.createElement('div');
-        metaEl.className = 'cat-meta';
-        const leftSpan = document.createElement('span');
-        leftSpan.textContent = unused === 0 && total > 0 ? 'Wszystkie zużyte' : `Dostępne: ${unused}`;
-        const rightSpan = document.createElement('span');
-        rightSpan.textContent = `${unused}/${total}`;
-        metaEl.appendChild(leftSpan);
-        metaEl.appendChild(rightSpan);
-
-        const barEl = document.createElement('div');
-        barEl.className = 'cat-bar';
-        const fillEl = document.createElement('div');
-        fillEl.className = 'cat-bar-fill';
-        fillEl.style.width = `${pct}%`;
-        barEl.appendChild(fillEl);
-
-        bodyEl.appendChild(titleEl);
-        bodyEl.appendChild(metaEl);
-        bodyEl.appendChild(barEl);
-
-        if (isMix) {
-          btn.appendChild(iconEl);
-          btn.appendChild(bodyEl);
-          btn.appendChild(checkEl);
-        } else {
-          const topEl = document.createElement('div');
-          topEl.className = 'cat-top';
-          topEl.appendChild(iconEl);
-          topEl.appendChild(checkEl);
-          btn.appendChild(topEl);
-          btn.appendChild(bodyEl);
-        }
-
-        return btn;
-      }
-
-      function renderCategories() {
-        const grid = $('category-grid');
-        grid.textContent = '';
-
-        const allCategories = getUniqueCategories();
-        settings.selectedCategories = settings.selectedCategories.filter((c) => allCategories.includes(c));
-
-        const allMatching = cards.filter(matchesDifficulty);
-        const allUnused = allMatching.filter((c) => !usedIds.has(c.id)).length;
-
-        // MIX zawsze pierwszy
-        const mixTile = createCategoryTile({
-          name: '__MIX__',
-          displayName: 'MIX — wszystkie kategorie',
-          unused: allUnused,
-          total: allMatching.length,
-          selected: Boolean(settings.mixSelected),
-          isMix: true
-        });
-        mixTile.addEventListener('click', () => {
-          if (settings.mixSelected) {
-            settings.mixSelected = false;
+          const raw = localStorage.getItem(STORAGE_SETTINGS);
+          if (!raw) return { ...DEFAULT_SETTINGS, selectedCategories: ["MIX"] };
+          const parsed = JSON.parse(raw);
+          const merged = { ...DEFAULT_SETTINGS, ...parsed };
+          if (Array.isArray(parsed.selectedCategories) && parsed.selectedCategories.length > 0) {
+            merged.selectedCategories = Array.from(new Set(parsed.selectedCategories.map(String)));
+          } else if (typeof parsed.selectedCategory === "string" && parsed.selectedCategory.trim()) {
+            merged.selectedCategories = [parsed.selectedCategory.trim()];
           } else {
-            settings.mixSelected = true;
-            settings.selectedCategories = [];
+            merged.selectedCategories = ["MIX"];
           }
-          saveSettings();
-          renderCategories();
-        });
-        grid.appendChild(mixTile);
-
-        // Reszta alfabetycznie (pl)
-        allCategories.forEach((cat) => {
-          const totalInCat = cards.filter((c) => c.category === cat && matchesDifficulty(c));
-          const unusedInCat = totalInCat.filter((c) => !usedIds.has(c.id)).length;
-
-          const tile = createCategoryTile({
-            name: cat,
-            displayName: cat,
-            unused: unusedInCat,
-            total: totalInCat.length,
-            selected: !settings.mixSelected && settings.selectedCategories.includes(cat),
-            isMix: false
-          });
-          tile.addEventListener('click', () => {
-            settings.mixSelected = false;
-            const idx = settings.selectedCategories.indexOf(cat);
-            if (idx >= 0) {
-              settings.selectedCategories.splice(idx, 1);
-            } else {
-              settings.selectedCategories.push(cat);
-            }
-            saveSettings();
-            renderCategories();
-          });
-          grid.appendChild(tile);
-        });
-
-        const poolEl = $('pool-info');
-        if (!hasAnySelection()) {
-          poolEl.className = 'pool-info warn';
-          poolEl.textContent = 'Nie wybrano żadnej kategorii. Zaznacz MIX lub wybrane kategorie powyżej.';
-          return;
+          return merged;
+        } catch (_) {
+          return { ...DEFAULT_SETTINGS, selectedCategories: ["MIX"] };
         }
+      }
 
-        const avail = getFilteredPool(false).length;
-        const total = getFilteredPool(true).length;
-        if (settings.gameMode === 'per_card' && avail > 0 && avail < settings.cardsPerRound) {
-          poolEl.className = 'pool-info warn';
-          poolEl.textContent = `Wybrano ${settings.cardsPerRound} haseł, a nieużytych w puli jest ${avail} — runda skończy się po ${avail}.`;
+      function saveSettings() {
+        try {
+          localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(settings));
+        } catch (_) {}
+      }
+
+      function loadUsed() {
+        try {
+          const raw = localStorage.getItem(STORAGE_USED);
+          if (!raw) return new Set();
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return new Set(parsed.map(String));
+          if (parsed && typeof parsed === "object") {
+            return new Set(Object.keys(parsed).filter((k) => parsed[k]));
+          }
+        } catch (_) {}
+        return new Set();
+      }
+
+      function saveUsed() {
+        try {
+          localStorage.setItem(STORAGE_USED, JSON.stringify(Array.from(usedSet)));
+        } catch (_) {}
+      }
+
+      function cardId(cat, word) {
+        return `${cat}||${word.trim().toLowerCase()}`;
+      }
+
+      /* ================= WYBÓR KATEGORII (MULTI-SELECT) ================= */
+      function isMixSelected() {
+        return !Array.isArray(settings.selectedCategories)
+          || settings.selectedCategories.length === 0
+          || settings.selectedCategories.includes("MIX");
+      }
+
+      function getSelectedPool() {
+        if (isMixSelected()) return allCards;
+        const picked = new Set(settings.selectedCategories);
+        return allCards.filter((c) => picked.has(c.cat));
+      }
+
+      function getSelectionLabel(shortMode = false) {
+        if (isMixSelected()) return shortMode ? "MIX" : "MIX (Wszystkie kategorie)";
+        const list = settings.selectedCategories;
+        if (list.length === 1) return list[0];
+        if (list.length === 2) return `${list[0]} + ${list[1]}`;
+        return `${list.length} kat.: ${list.join(", ")}`;
+      }
+
+      function toggleCategory(cat) {
+        if (cat === "MIX") {
+          settings.selectedCategories = ["MIX"];
+        } else if (isMixSelected()) {
+          settings.selectedCategories = [cat];
         } else {
-          poolEl.className = 'pool-info';
-          poolEl.textContent = `Pula rundy: ${avail} nieużytych z ${total} haseł.`;
-        }
-      }
-
-      // WakeLock i orientacja
-      async function acquireWakeLock() {
-        try {
-          if ('wakeLock' in navigator) {
-            wakeLock = await navigator.wakeLock.request('screen');
+          const set = new Set(settings.selectedCategories);
+          if (set.has(cat)) {
+            set.delete(cat);
+          } else {
+            set.add(cat);
           }
-        } catch {
-          wakeLock = null;
+          if (set.size === 0) {
+            settings.selectedCategories = ["MIX"];
+          } else {
+            settings.selectedCategories = Array.from(set).sort((a, b) =>
+              a.localeCompare(b, "pl", { sensitivity: "base" })
+            );
+          }
         }
+        saveSettings();
+        renderHome();
       }
 
-      function releaseHardware() {
-        if (wakeLock) {
-          wakeLock.release().catch(() => {});
-          wakeLock = null;
+      /* ================= PARSER BAZY HASEŁ ================= */
+      function normalizeDeck(list) {
+        const clean = [];
+        const seen = new Set();
+        for (const item of list) {
+          if (!item || !item.cat || !item.word) continue;
+          const cat = String(item.cat).trim();
+          const word = String(item.word).trim();
+          if (!cat || !word) continue;
+          const id = cardId(cat, word);
+          if (seen.has(id)) continue;
+          seen.add(id);
+          const taboo = Array.isArray(item.taboo)
+            ? item.taboo.map((t) => String(t || "").trim()).filter(Boolean).slice(0, 3)
+            : [];
+          clean.push({ id, cat, word, taboo });
         }
-        try {
-          screen.orientation?.unlock?.();
-        } catch {
-          // ignoruj
-        }
+        return clean;
       }
 
-      async function lockLandscapeSafe() {
-        try {
-          await screen.orientation?.lock?.('landscape');
-        } catch {
-          // działa tylko w fullscreen/PWA/APK
-        }
-      }
+      function parseBuiltinData(data) {
+        if (!data) return [];
+        const out = [];
 
-      // Czujnik ruchu
-      function updateSensorNote() {
-        const el = $('sensor-warning');
-        if (!settings.tiltEnabled) {
-          el.textContent = 'Czujnik wyłączony — sterujesz dotknięciem lewej lub prawej strony ekranu.';
-          return;
-        }
-        if (!window.isSecureContext && location.protocol === 'file:') {
-          el.textContent = 'Plik otwarty lokalnie (file://): przeglądarka blokuje czujnik pochylenia bez HTTPS. Dotyk, dźwięki i baza działają normalnie.';
-          return;
-        }
-        if (typeof window.DeviceMotionEvent === 'undefined') {
-          el.textContent = 'To urządzenie nie udostępnia czujnika ruchu — zadziała sterowanie dotykowe.';
-          return;
-        }
-        el.textContent = '';
-      }
-
-      function handleMotion(e) {
-        if ((phase !== 'playing' && phase !== 'break' && phase !== 'classic_flash') || !settings.tiltEnabled) return;
-        const acc = e.accelerationIncludingGravity;
-        if (!acc || typeof acc.z !== 'number') return;
-
-        const zVal = settings.invertTilt ? -acc.z : acc.z;
-        if (!motionReady) {
-          smoothZ = zVal;
-          motionReady = true;
-          return;
-        }
-
-        smoothZ = smoothZ * 0.65 + zVal * 0.35;
-
-        if (Math.abs(smoothZ) < TILT_NEUTRAL) {
-          tiltArmed = true;
-        }
-
-        if (phase !== 'playing') return;
-        if (!tiltArmed || Date.now() - lastActionTime < TILT_COOLDOWN_MS) return;
-
-        if (smoothZ < -TILT_TRIGGER) {
-          tiltArmed = false;
-          triggerCard('correct', TILT_COOLDOWN_MS);
-        } else if (smoothZ > TILT_TRIGGER) {
-          tiltArmed = false;
-          triggerCard('pass', TILT_COOLDOWN_MS);
-        }
-      }
-
-      async function requestMotionIfNeeded() {
-        if (!settings.tiltEnabled || typeof window.DeviceMotionEvent === 'undefined') return;
-        if (typeof DeviceMotionEvent.requestPermission === 'function') {
-          try {
-            const state = await DeviceMotionEvent.requestPermission();
-            if (state !== 'granted') {
-              $('sensor-warning').textContent = 'Brak zgody na czujnik ruchu — użyj dotyku lewo/prawo.';
-              return;
+        if (Array.isArray(data)) {
+          for (const row of data) {
+            if (Array.isArray(row) && row.length >= 2) {
+              out.push({ cat: row[0], word: row[1], taboo: [row[2], row[3], row[4]] });
+            } else if (row && typeof row === "object") {
+              out.push({
+                cat: row.cat ?? row.category ?? row.kategoria,
+                word: row.word ?? row.haslo ?? row.term,
+                taboo: row.taboo ?? row.zakazane ?? [row.z1, row.z2, row.z3]
+              });
             }
-          } catch {
-            return;
+          }
+          return normalizeDeck(out);
+        }
+
+        const cats = data.cats || data.categories || data.kategorie || [];
+        const words = data.words || data.hasla || data.items || [];
+
+        if (Array.isArray(words) && words.length > 0) {
+          for (const row of words) {
+            if (Array.isArray(row) && row.length >= 2) {
+              const catRaw = row[0];
+              const catName = typeof catRaw === "number" ? cats[catRaw] : catRaw;
+              out.push({ cat: catName, word: row[1], taboo: [row[2], row[3], row[4]] });
+            } else if (row && typeof row === "object") {
+              const catRaw = row.cat ?? row.category ?? row.kategoria ?? row.c;
+              const catName = typeof catRaw === "number" ? cats[catRaw] : catRaw;
+              out.push({
+                cat: catName,
+                word: row.word ?? row.haslo ?? row.w,
+                taboo: row.taboo ?? row.zakazane ?? [row.t1, row.t2, row.t3]
+              });
+            }
+          }
+          return normalizeDeck(out);
+        }
+
+        for (const [catName, list] of Object.entries(data)) {
+          if (!Array.isArray(list)) continue;
+          for (const entry of list) {
+            if (typeof entry === "string") {
+              out.push({ cat: catName, word: entry, taboo: [] });
+            } else if (Array.isArray(entry)) {
+              out.push({ cat: catName, word: entry[0], taboo: [entry[1], entry[2], entry[3]] });
+            }
           }
         }
-        if (!motionListenerActive) {
-          window.addEventListener('devicemotion', handleMotion, { passive: true });
-          motionListenerActive = true;
+        return normalizeDeck(out);
+      }
+
+      function splitCsvLine(line, sep) {
+        const res = [];
+        let cur = "";
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') {
+              cur += '"';
+              i++;
+            } else {
+              inQuotes = !inQuotes;
+            }
+          } else if (ch === sep && !inQuotes) {
+            res.push(cur.trim());
+            cur = "";
+          } else {
+            cur += ch;
+          }
+        }
+        res.push(cur.trim());
+        return res;
+      }
+
+      function parseCSV(text) {
+        const cleanText = String(text || "").replace(/^\uFEFF/, "");
+        const lines = cleanText.split(/\r?\n/).filter((l) => l.trim().length > 0);
+        if (!lines.length) return [];
+        const sep = lines[0].includes(";") ? ";" : ",";
+        const out = [];
+        for (let i = 0; i < lines.length; i++) {
+          const cols = splitCsvLine(lines[i], sep);
+          if (i === 0 && /kategoria|category/i.test(cols[0])) continue;
+          if (cols.length < 2) continue;
+          out.push({ cat: cols[0], word: cols[1], taboo: [cols[2], cols[3], cols[4]] });
+        }
+        return normalizeDeck(out);
+      }
+
+      function loadCustomDeckFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_CARDS);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return parseBuiltinData(parsed);
+        } catch (_) {
+          return [];
         }
       }
 
-      // Narzędzia rundy
+      function initDeck() {
+        const builtin = parseBuiltinData(window.BUILTIN_WORDS_DATA);
+        const custom = loadCustomDeckFromStorage();
+
+        if (settings.useCustomDeck && custom.length > 0) {
+          allCards = custom;
+          dbMissing = false;
+        } else if (builtin.length > 0) {
+          allCards = builtin;
+          dbMissing = false;
+        } else if (custom.length > 0) {
+          allCards = custom;
+          dbMissing = false;
+        } else {
+          allCards = [];
+          dbMissing = true;
+        }
+
+        cardsByCat = new Map();
+        const catNamesSet = new Set(DEFAULT_CATEGORIES);
+
+        for (const c of allCards) {
+          catNamesSet.add(c.cat);
+          if (!cardsByCat.has(c.cat)) cardsByCat.set(c.cat, []);
+          cardsByCat.get(c.cat).push(c);
+        }
+
+        const activeCatNames = allCards.length > 0
+          ? Array.from(cardsByCat.keys())
+          : Array.from(catNamesSet);
+
+        // Ścisłe sortowanie alfabetyczne po polsku — Varia między Sztuka a Zawody
+        sortedCategories = activeCatNames.sort((a, b) =>
+          a.localeCompare(b, "pl", { sensitivity: "base" })
+        );
+
+        // Odfiltruj ewentualne nieistniejące kategorie
+        if (!isMixSelected()) {
+          const valid = settings.selectedCategories.filter((cat) => sortedCategories.includes(cat));
+          settings.selectedCategories = valid.length > 0 ? valid : ["MIX"];
+          saveSettings();
+        }
+      }
+
+      /* ================= RENDEROWANIE UI ================= */
+      const el = (id) => document.getElementById(id);
+
+      function getPoolStats(pool) {
+        const total = pool.length;
+        let used = 0;
+        for (const c of pool) {
+          if (usedSet.has(c.id)) used++;
+        }
+        const remaining = total - used;
+        const pctUsed = total > 0 ? Math.round((used / total) * 100) : 0;
+        return { total, used, remaining, pctUsed };
+      }
+
+      function getCategoryStats(cat) {
+        const list = cat === "MIX" ? allCards : (cardsByCat.get(cat) || []);
+        return getPoolStats(list);
+      }
+
+      function formatDuration(totalSec) {
+        const sec = Math.max(0, Math.round(totalSec));
+        const mins = Math.floor(sec / 60);
+        const rem = sec % 60;
+        return `${mins} min ${String(rem).padStart(2, "0")} s`;
+      }
+
+      function renderHome() {
+        el("missing-db-banner").classList.toggle("hidden", !dbMissing);
+        el("btn-use-builtin").classList.toggle(
+          "hidden",
+          !(settings.useCustomDeck && parseBuiltinData(window.BUILTIN_WORDS_DATA).length > 0)
+        );
+
+        // Tryb gry
+        document.querySelectorAll(".mode-card").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.mode === settings.mode);
+        });
+
+        // Opcjonalny zwijany pasek parametrów trybu
+        const toggleBtn = el("btn-toggle-params");
+        toggleBtn.classList.toggle("open", modeParamsOpen);
+        toggleBtn.setAttribute("aria-expanded", String(modeParamsOpen));
+        el("mode-params-panel").classList.toggle("hidden", !modeParamsOpen);
+        el("params-summary-text").textContent = settings.mode === "time"
+          ? `Czas rundy: ${settings.roundTime} s`
+          : `${settings.wordCount} haseł • ${settings.wordTime} s na hasło • przerwa ${settings.breakTime} s`;
+
+        el("options-time").classList.toggle("hidden", settings.mode !== "time");
+        el("options-words").classList.toggle("hidden", settings.mode !== "words");
+
+        // Chipy opcji
+        document.querySelectorAll(".chip-group").forEach((group) => {
+          const key = group.dataset.setting;
+          group.querySelectorAll(".chip").forEach((chip) => {
+            chip.classList.toggle("active", Number(chip.dataset.val) === Number(settings[key]));
+          });
+        });
+
+        const grid = el("categories-grid");
+        grid.innerHTML = "";
+        el("cat-count-label").textContent = `${sortedCategories.length} + MIX`;
+
+        // 1. Kafelek MIX — większy na górze, ale kolorystycznie taki sam jak reszta
+        const mixStats = getCategoryStats("MIX");
+        const mixSelected = isMixSelected();
+        const mixBtn = document.createElement("button");
+        mixBtn.className = "cat-card mix-card" + (mixSelected ? " selected" : "");
+        mixBtn.type = "button";
+        mixBtn.innerHTML = `
+          <span class="selected-dot"></span>
+          <div class="cat-head">
+            <span class="tile-icon" style="background:${MIX_COLOR};">${MIX_ICON}</span>
+            <div class="cat-name-wrap">
+              <div class="cat-name">MIX</div>
+              <div class="cat-subtitle">Wszystkie kategorie (${sortedCategories.length})</div>
+            </div>
+          </div>
+          <div class="progress-block">
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${mixStats.pctUsed}%; background:${MIX_COLOR};"></div>
+            </div>
+            <div class="progress-meta">
+              <span>Wolne: ${mixStats.remaining.toLocaleString("pl-PL")}</span>
+              <span>${mixStats.used.toLocaleString("pl-PL")}/${mixStats.total.toLocaleString("pl-PL")} (${mixStats.pctUsed}%)</span>
+            </div>
+          </div>
+        `;
+        mixBtn.addEventListener("click", () => toggleCategory("MIX"));
+        grid.appendChild(mixBtn);
+
+        // 2. Wszystkie 24 kategorie posortowane alfabetycznie (Varia między Sztuka a Zawody)
+        const selectedSet = new Set(mixSelected ? [] : settings.selectedCategories);
+        for (const cat of sortedCategories) {
+          const meta = getCategoryMeta(cat);
+          const st = getCategoryStats(cat);
+          const isSelected = selectedSet.has(cat);
+
+          const card = document.createElement("button");
+          card.className = "cat-card" + (isSelected ? " selected" : "");
+          card.type = "button";
+          const iconHtml = meta.isFlag
+            ? `<span class="tile-icon flag-tile">${meta.icon}</span>`
+            : `<span class="tile-icon" style="background:${meta.color};">${meta.icon}</span>`;
+
+          card.innerHTML = `
+            <span class="selected-dot"></span>
+            <div class="cat-head">
+              ${iconHtml}
+              <div class="cat-name-wrap">
+                <div class="cat-name">${escapeHtml(cat)}</div>
+              </div>
+            </div>
+            <div class="progress-block">
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${st.pctUsed}%; background:${meta.color};"></div>
+              </div>
+              <div class="progress-meta">
+                <span>Wolne: ${st.remaining}</span>
+                <span>${st.used}/${st.total} (${st.pctUsed}%)</span>
+              </div>
+            </div>
+          `;
+          card.addEventListener("click", () => toggleCategory(cat));
+          grid.appendChild(card);
+        }
+
+        // Dolny pasek START
+        const poolStats = getPoolStats(getSelectedPool());
+        el("start-cat-name").textContent = getSelectionLabel(false);
+        const modeSummary = settings.mode === "time"
+          ? `Na czas • ${settings.roundTime} s`
+          : `Na hasło • ${settings.wordCount} haseł • ${settings.wordTime} s • przerwa ${settings.breakTime} s`;
+        el("start-meta-text").textContent = allCards.length > 0
+          ? `${modeSummary} • ${poolStats.remaining.toLocaleString("pl-PL")} wolnych`
+          : modeSummary;
+        el("btn-start").disabled = poolStats.total === 0;
+      }
+
+      function renderSwitches() {
+        const map = [
+          ["sw-sound", "sound"],
+          ["sw-vibration", "vibration"],
+          ["sw-tilt", "tiltEnabled"],
+          ["sw-invert", "tiltInvert"],
+          ["sw-taboo", "showTaboo"]
+        ];
+        for (const [id, key] of map) {
+          const btn = el(id);
+          const val = !!settings[key];
+          btn.classList.toggle("on", val);
+          btn.setAttribute("aria-checked", String(val));
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function showScreen(screenId) {
+        const screens = ["screen-home", "screen-countdown", "screen-game", "screen-feedback", "screen-summary"];
+        for (const id of screens) {
+          el(id).classList.toggle("hidden", id !== screenId);
+        }
+        el("start-bar").classList.toggle("hidden", screenId !== "screen-home");
+      }
+
+      /* ================= TALIA, TASOWANIE I CICHY RESET ================= */
       function shuffle(arr) {
         const a = arr.slice();
         for (let i = a.length - 1; i > 0; i--) {
@@ -1806,781 +2059,534 @@
         return a;
       }
 
-      function stopTimers() {
-        if (phaseTimer) {
-          clearInterval(phaseTimer);
-          phaseTimer = null;
-        }
-        if (flashTimeout) {
-          clearTimeout(flashTimeout);
-          flashTimeout = null;
-        }
-      }
-
-      function resetGameClasses() {
-        screens.game.classList.remove('flash-ok', 'flash-pass');
-        $('game-time-bar').classList.remove('urgent', 'on-flash');
-        $('hud-timer').classList.remove('urgent');
-      }
-
-      function formatOutcomeLabel(status, isTimeout) {
-        if (status === 'correct') return '✓ OK';
-        return isTimeout ? '⏱ CZAS MINĄŁ' : '✗ PAS';
-      }
-
-      function showBriefFlash(status, isTimeout, onDone) {
-        screens.game.classList.remove('flash-ok', 'flash-pass');
-        void screens.game.offsetWidth;
-        screens.game.classList.add(status === 'correct' ? 'flash-ok' : 'flash-pass');
-        $('game-time-bar').classList.add('on-flash');
-
-        $('flash-label').textContent = formatOutcomeLabel(status, isTimeout);
-        $('flash-break-info').classList.add('hidden');
-
-        setGameView('flash');
-
-        if (flashTimeout) clearTimeout(flashTimeout);
-        flashTimeout = setTimeout(() => {
-          flashTimeout = null;
-          onDone();
-        }, FLASH_DURATION_MS);
-      }
-
-      function setTimeBar(fraction) {
-        const pct = Math.max(0, Math.min(100, fraction * 100));
-        $('game-time-bar').style.width = pct.toFixed(1) + '%';
-      }
-
-      function updateScoreHud() {
-        const okCount = roundLog.filter((item) => item.status === 'correct').length;
-        $('hud-score').textContent = `OK: ${okCount}`;
-
-        const progEl = $('hud-progress');
-        if (settings.gameMode === 'per_card') {
-          const shownNum = Math.min(targetCardCount, roundLog.length + (phase === 'playing' ? 1 : 0));
-          progEl.textContent = `${shownNum}/${targetCardCount}`;
-          progEl.classList.remove('hidden');
+      function resetUsedForSelected() {
+        if (isMixSelected()) {
+          usedSet.clear();
         } else {
-          progEl.classList.add('hidden');
-        }
-      }
-
-      function setGameView(view) {
-        $('game-play-ui').classList.toggle('hidden', view !== 'play');
-        $('game-flash-ui').classList.toggle('hidden', view !== 'flash');
-        $('touch-zones').classList.toggle('hidden', view !== 'play' || phase !== 'playing');
-      }
-
-      function showCurrentCard() {
-        const catEl = $('game-category');
-        const promptEl = $('game-prompt');
-        const forbEl = $('game-forbidden');
-        const subEl = $('game-subhint');
-
-        forbEl.textContent = '';
-        subEl.textContent = '';
-
-        if (!currentCard) return;
-
-        catEl.textContent = '';
-        const visual = getCategoryVisual(currentCard.category);
-        if (visual.icon && ICON_SVGS[visual.icon]) {
-          const ico = document.createElement('span');
-          ico.style.display = 'inline-flex';
-          ico.innerHTML = ICON_SVGS[visual.icon];
-          catEl.appendChild(ico);
-        }
-        const label = document.createElement('span');
-        label.textContent = currentCard.category;
-        catEl.appendChild(label);
-        catEl.classList.remove('hidden');
-
-        promptEl.textContent = currentCard.prompt;
-
-        if (settings.showForbidden && Array.isArray(currentCard.forbidden) && currentCard.forbidden.length > 0) {
-          currentCard.forbidden.forEach((word) => {
-            if (!word) return;
-            const pill = document.createElement('span');
-            pill.className = 'forbidden-pill';
-            pill.textContent = `🚫 ${word}`;
-            forbEl.appendChild(pill);
-          });
-        }
-      }
-
-      function runPhaseClock(totalSec, onTick, onDone) {
-        if (phaseTimer) {
-          clearInterval(phaseTimer);
-          phaseTimer = null;
-        }
-        phaseTotalMs = Math.max(100, totalSec * 1000);
-        phaseEndAt = Date.now() + phaseTotalMs;
-        lastShownSec = totalSec;
-        setTimeBar(1);
-
-        phaseTimer = setInterval(() => {
-          const remainingMs = Math.max(0, phaseEndAt - Date.now());
-          const sec = Math.ceil(remainingMs / 1000);
-          setTimeBar(remainingMs / phaseTotalMs);
-
-          if (sec !== lastShownSec && sec > 0) {
-            lastShownSec = sec;
-            onTick(sec);
+          for (const cat of settings.selectedCategories) {
+            const pool = cardsByCat.get(cat) || [];
+            for (const c of pool) usedSet.delete(c.id);
           }
-
-          if (remainingMs <= 0) {
-            clearInterval(phaseTimer);
-            phaseTimer = null;
-            setTimeBar(0);
-            onDone();
-          }
-        }, 80);
-      }
-
-      function startActiveCardTimer() {
-        const totalSec = settings.gameMode === 'per_card' ? settings.perCardTime : settings.duration;
-        const urgentAt = settings.gameMode === 'per_card' && totalSec <= 10 ? 3 : 5;
-        $('hud-timer').textContent = String(totalSec);
-        $('hud-timer').classList.remove('urgent');
-        $('game-time-bar').classList.remove('urgent', 'on-flash');
-
-        runPhaseClock(
-          totalSec,
-          (sec) => {
-            $('hud-timer').textContent = String(sec);
-            if (sec <= urgentAt) {
-              $('hud-timer').classList.add('urgent');
-              $('game-time-bar').classList.add('urgent');
-              playSound('tick');
-            }
-          },
-          () => {
-            $('hud-timer').textContent = '0';
-            if (settings.gameMode === 'classic') {
-              finishRound('Czas minął!');
-            } else {
-              triggerCard('pass', 0, true);
-            }
-          }
-        );
-      }
-
-      function enterNextCard(resetTimerForCard) {
-        if (deck.length === 0) {
-          currentCard = null;
-          finishRound('Skończyły się wszystkie hasła w wybranej puli!');
-          return;
         }
-        screens.game.classList.remove('flash-ok', 'flash-pass');
-        $('game-time-bar').classList.remove('on-flash');
-        currentCard = deck.pop();
-        phase = 'playing';
-        setGameView('play');
-        updateScoreHud();
-        showCurrentCard();
-
-        if (resetTimerForCard) {
-          startActiveCardTimer();
-          lastActionTime = Date.now() - TILT_COOLDOWN_MS + 320;
-        }
-      }
-
-      function startBreakBetweenCards(cardJustPlayed, status, isTimeout) {
-        if (phaseTimer) {
-          clearInterval(phaseTimer);
-          phaseTimer = null;
-        }
-        phase = 'break';
-        resetGameClasses();
-        screens.game.classList.add(status === 'correct' ? 'flash-ok' : 'flash-pass');
-        $('game-time-bar').classList.add('on-flash');
-
-        $('flash-label').textContent = formatOutcomeLabel(status, isTimeout);
-        $('break-prev-word').textContent = `Hasło: „${cardJustPlayed.prompt}”`;
-        $('break-count').textContent = String(settings.breakTime);
-        $('flash-break-info').classList.remove('hidden');
-        $('hud-timer').textContent = '—';
-
-        setGameView('flash');
-        updateScoreHud();
-
-        runPhaseClock(
-          settings.breakTime,
-          (sec) => {
-            $('break-count').textContent = String(sec);
-            if (sec <= 3) playSound('break_tick');
-          },
-          () => {
-            playSound('go');
-            enterNextCard(true);
-          }
-        );
-      }
-
-      function triggerCard(status, minCooldown = TOUCH_COOLDOWN_MS, isTimeout = false) {
-        if (phase !== 'playing' || !currentCard) return;
-        const now = Date.now();
-        if (!isTimeout && now - lastActionTime < minCooldown) return;
-        lastActionTime = now;
-
-        const playedCard = currentCard;
-        roundLog.push({ card: playedCard, status, timeout: Boolean(isTimeout) });
-        usedIds.add(playedCard.id);
         saveUsed();
+      }
 
-        playSound(isTimeout ? 'timeout' : status);
-        updateScoreHud();
+      function prepareDeck(minNeeded) {
+        const pool = getSelectedPool();
+        if (pool.length === 0) return [];
 
-        const reachedLimit = settings.gameMode === 'per_card' && roundLog.length >= targetCardCount;
-        const deckEmpty = deck.length === 0;
+        let unused = pool.filter((c) => !usedSet.has(c.id));
 
-        if (reachedLimit || deckEmpty) {
-          if (phaseTimer) {
-            clearInterval(phaseTimer);
-            phaseTimer = null;
+        // Cichy automatyczny reset wybranej puli bez przerywania rozgrywki
+        if (unused.length < Math.min(minNeeded, pool.length)) {
+          resetUsedForSelected();
+          unused = pool.slice();
+        }
+
+        return shuffle(unused);
+      }
+
+      function drawNextCard() {
+        if (activeCursor >= activeDeck.length) {
+          const pool = getSelectedPool();
+          if (pool.length === 0) return null;
+          let unused = pool.filter((c) => !usedSet.has(c.id));
+          if (unused.length === 0) {
+            resetUsedForSelected();
+            unused = pool.slice();
           }
-          phase = 'transition';
-          currentCard = null;
-          const msg = reachedLimit
-            ? `Ukończono ${roundLog.length} z ${targetCardCount} haseł.`
-            : 'Skończyły się wszystkie hasła w wybranej puli!';
-          showBriefFlash(status, isTimeout, () => {
-            finishRound(msg);
-          });
+          activeDeck = shuffle(unused);
+          activeCursor = 0;
+        }
+        const card = activeDeck[activeCursor++];
+        usedSet.add(card.id);
+        saveUsed();
+        return card;
+      }
+
+      /* ================= ORIENTACJA, WAKE LOCK, CZUJNIK ================= */
+      async function requestImmersive() {
+        ensureAudio();
+        try {
+          if (screen.orientation && screen.orientation.lock) {
+            await screen.orientation.lock("landscape");
+          }
+        } catch (_) {}
+
+        try {
+          if ("wakeLock" in navigator) {
+            wakeLock = await navigator.wakeLock.request("screen");
+          }
+        } catch (_) {}
+
+        try {
+          if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
+            await DeviceMotionEvent.requestPermission();
+          }
+        } catch (_) {}
+      }
+
+      function releaseImmersive() {
+        try {
+          if (wakeLock) {
+            wakeLock.release().catch(() => {});
+            wakeLock = null;
+          }
+        } catch (_) {}
+        try {
+          if (screen.orientation && screen.orientation.unlock) {
+            screen.orientation.unlock();
+          }
+        } catch (_) {}
+      }
+
+      function handleDeviceMotion(event) {
+        if (!settings.tiltEnabled) return;
+        const acc = event.accelerationIncludingGravity;
+        if (!acc || typeof acc.z !== "number") return;
+
+        if (gamePhase === "countdown") {
+          calSamples.push(acc.z);
+          if (calSamples.length > 20) calSamples.shift();
           return;
         }
 
-        if (settings.gameMode === 'per_card') {
-          if (settings.breakTime > 0) {
-            startBreakBetweenCards(playedCard, status, isTimeout);
+        if (gamePhase !== "playing" || !roundActive) return;
+
+        const now = performance.now();
+        if (now - lastActionTs < 650) return;
+
+        const dz = (acc.z - neutralZ) * (settings.tiltInvert ? -1 : 1);
+        if (!tiltArmed) {
+          if (Math.abs(dz) < 2.1) tiltArmed = true;
+          return;
+        }
+
+        if (dz <= -4.6) {
+          tiltArmed = false;
+          lastActionTs = now;
+          submitAnswer("ok");
+        } else if (dz >= 4.6) {
+          tiltArmed = false;
+          lastActionTs = now;
+          submitAnswer("pass");
+        }
+      }
+
+      function bindMotion() {
+        if (motionListenerBound) return;
+        window.addEventListener("devicemotion", handleDeviceMotion, { passive: true });
+        motionListenerBound = true;
+      }
+
+      function unbindMotion() {
+        if (!motionListenerBound) return;
+        window.removeEventListener("devicemotion", handleDeviceMotion);
+        motionListenerBound = false;
+      }
+
+      /* ================= PRZEBIEG RUNDY ================= */
+      function clearTimers() {
+        if (roundTimerId) { clearInterval(roundTimerId); roundTimerId = null; }
+        if (countdownTimerId) { clearInterval(countdownTimerId); countdownTimerId = null; }
+        if (feedbackTimerId) { clearTimeout(feedbackTimerId); feedbackTimerId = null; }
+      }
+
+      async function startFlow() {
+        if (getSelectedPool().length === 0) return;
+        clearTimers();
+        await requestImmersive();
+
+        const minNeeded = settings.mode === "words" ? settings.wordCount : 15;
+        activeDeck = prepareDeck(minNeeded);
+        activeCursor = 0;
+        roundResults = [];
+        okCount = 0;
+        passCount = 0;
+        roundStartMs = null;
+        roundElapsedSec = 0;
+        calSamples = [];
+        neutralZ = 0;
+        tiltArmed = true;
+        roundActive = false;
+        gamePhase = "countdown";
+
+        bindMotion();
+        showScreen("screen-countdown");
+
+        let cd = 3;
+        el("countdown-digit").textContent = String(cd);
+        SFX.tick();
+        vibrate(35);
+
+        countdownTimerId = setInterval(() => {
+          cd--;
+          if (cd > 0) {
+            el("countdown-digit").textContent = String(cd);
+            SFX.tick();
+            vibrate(35);
           } else {
-            if (phaseTimer) {
-              clearInterval(phaseTimer);
-              phaseTimer = null;
+            clearInterval(countdownTimerId);
+            countdownTimerId = null;
+            if (calSamples.length > 0) {
+              const avg = calSamples.reduce((a, b) => a + b, 0) / calSamples.length;
+              neutralZ = Math.max(-3, Math.min(3, avg));
             }
-            phase = 'classic_flash';
-            currentCard = null;
-            showBriefFlash(status, isTimeout, () => {
-              if (phase === 'classic_flash') {
-                enterNextCard(true);
-              }
-            });
+            SFX.go();
+            vibrate([60, 40, 80]);
+            beginRound();
+          }
+        }, 1000);
+      }
+
+      function beginRound() {
+        roundActive = true;
+        roundStartMs = Date.now();
+        roundElapsedSec = 0;
+        if (settings.mode === "time") {
+          timeLeft = settings.roundTime;
+          startRoundTimer();
+        }
+        showNextWord();
+      }
+
+      function startRoundTimer() {
+        if (roundTimerId) clearInterval(roundTimerId);
+        updateTimerUI();
+        roundTimerId = setInterval(() => {
+          if (!roundActive) return;
+          timeLeft--;
+          updateTimerUI();
+          if (timeLeft <= 5 && timeLeft > 0) SFX.tick();
+          if (timeLeft <= 0) {
+            clearInterval(roundTimerId);
+            roundTimerId = null;
+            if (settings.mode === "words") {
+              submitAnswer("timeout");
+            } else {
+              endRound();
+            }
+          }
+        }, 1000);
+      }
+
+      function updateTimerUI() {
+        const pill = el("hud-timer");
+        pill.textContent = String(Math.max(0, timeLeft));
+        pill.classList.toggle("timer-low", timeLeft <= 5);
+      }
+
+      function updateHudProgress() {
+        if (settings.mode === "words") {
+          const idx = Math.min(roundResults.length + 1, settings.wordCount);
+          el("hud-progress").innerHTML = `<span>${idx} / ${settings.wordCount}</span>`;
+        } else {
+          el("hud-progress").innerHTML =
+            `<span class="hud-ok">OK: ${okCount}</span><span style="opacity:.4">|</span><span class="hud-pass">PAS: ${passCount}</span>`;
+        }
+      }
+
+      function showNextWord() {
+        if (!roundActive) return;
+        currentCard = drawNextCard();
+        if (!currentCard) {
+          endRound();
+          return;
+        }
+
+        el("game-cat-tag").textContent = currentCard.cat;
+        el("game-word").textContent = currentCard.word;
+
+        const tabooRow = el("game-taboo-row");
+        tabooRow.innerHTML = "";
+        if (settings.showTaboo && currentCard.taboo.length > 0) {
+          tabooRow.classList.remove("hidden");
+          for (const t of currentCard.taboo) {
+            const span = document.createElement("span");
+            span.className = "taboo-pill";
+            span.textContent = t;
+            tabooRow.appendChild(span);
           }
         } else {
-          // Tryb ciągły na czas: wyraźne mrugnięcie zieleni/czerwieni przed kolejnym hasłem
-          phase = 'classic_flash';
-          currentCard = null;
-          showBriefFlash(status, isTimeout, () => {
-            if (phase === 'classic_flash') {
-              enterNextCard(false);
-            }
-          });
-        }
-      }
-
-      async function startRound() {
-        if (!hasAnySelection()) {
-          const catCard = $('card-categories');
-          const poolEl = $('pool-info');
-          poolEl.className = 'pool-info error';
-          poolEl.textContent = 'Najpierw zaznacz MIX albo przynajmniej jedną kategorię!';
-          catCard.classList.remove('card-attention');
-          void catCard.offsetWidth;
-          catCard.classList.add('card-attention');
-          catCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          return;
+          tabooRow.classList.add("hidden");
         }
 
-        ensureAudio();
-        await requestMotionIfNeeded();
-
-        let pool = getFilteredPool(false);
-        if (pool.length === 0) {
-          const total = getFilteredPool(true).length;
-          if (total === 0) {
-            alert('Brak haseł pasujących do wybranych filtrów. Dodaj hasła albo zmień poziom trudności.');
-            return;
-          }
-          const doReset = confirm('Wszystkie hasła z wybranych kategorii zostały już zużyte. Wyczyścić historię dla tych kategorii i zagrać jeszcze raz?');
-          if (!doReset) return;
-          getFilteredPool(true).forEach((c) => usedIds.delete(c.id));
-          saveUsed();
-          pool = getFilteredPool(false);
+        if (settings.mode === "words") {
+          timeLeft = settings.wordTime;
+          startRoundTimer();
         }
-
-        stopTimers();
-        resetGameClasses();
-        deck = shuffle(pool);
-        targetCardCount = settings.gameMode === 'per_card' ? Math.min(settings.cardsPerRound, deck.length) : 0;
-        roundLog = [];
-        currentCard = null;
-        motionReady = false;
+        updateHudProgress();
         tiltArmed = true;
-        lastActionTime = 0;
-
-        $('hud-timer').textContent = String(settings.gameMode === 'per_card' ? settings.perCardTime : settings.duration);
-        $('game-category').classList.add('hidden');
-        $('game-forbidden').textContent = '';
-        $('game-subhint').textContent = 'Połóż telefon poziomo na czole, ekranem do znajomych';
-
-        phase = 'countdown';
-        setGameView('play');
-        updateScoreHud();
-        showScreen('game');
-        acquireWakeLock();
-        lockLandscapeSafe();
-
-        $('game-prompt').textContent = '3';
-        playSound('tick');
-
-        runPhaseClock(
-          3,
-          (sec) => {
-            $('game-prompt').textContent = String(sec);
-            playSound('tick');
-          },
-          () => {
-            playSound('go');
-            lastActionTime = Date.now() - TILT_COOLDOWN_MS + 320;
-            enterNextCard(true);
-          }
-        );
+        gamePhase = "playing";
+        showScreen("screen-game");
       }
 
-      function finishRound(reasonText) {
-        stopTimers();
-        phase = 'summary';
-        resetGameClasses();
-        releaseHardware();
-        playSound('end');
-        $('summary-subtitle').textContent = reasonText || '';
+      function submitAnswer(status) {
+        if (gamePhase !== "playing" || !roundActive || !currentCard) return;
+        gamePhase = "feedback";
+
+        if (settings.mode === "words" && roundTimerId) {
+          clearInterval(roundTimerId);
+          roundTimerId = null;
+        }
+
+        roundResults.push({
+          id: currentCard.id,
+          cat: currentCard.cat,
+          word: currentCard.word,
+          status
+        });
+
+        if (status === "ok") {
+          okCount++;
+          SFX.ok();
+          vibrate(65);
+        } else if (status === "pass") {
+          passCount++;
+          SFX.pass();
+          vibrate([45, 50, 45]);
+        } else {
+          SFX.end();
+          vibrate([90, 50, 90]);
+        }
+
+        const fb = el("screen-feedback");
+        fb.classList.remove("state-ok", "state-pass", "state-timeout");
+        fb.classList.add(`state-${status}`);
+        el("fb-status").textContent = status === "ok" ? "OK" : status === "pass" ? "PAS" : "LIMIT CZASU";
+        el("fb-word").textContent = currentCard.word;
+
+        const breakWrap = el("fb-break");
+        const isLastWordMode = settings.mode === "words" && roundResults.length >= settings.wordCount;
+
+        showScreen("screen-feedback");
+
+        if (settings.mode === "words") {
+          if (isLastWordMode) {
+            breakWrap.classList.add("hidden");
+            feedbackTimerId = setTimeout(endRound, 900);
+          } else if (settings.breakTime > 0) {
+            let bLeft = settings.breakTime;
+            breakWrap.classList.remove("hidden");
+            el("fb-break-digit").textContent = String(bLeft);
+            countdownTimerId = setInterval(() => {
+              bLeft--;
+              if (bLeft > 0) {
+                el("fb-break-digit").textContent = String(bLeft);
+                if (bLeft <= 3) SFX.tick();
+              } else {
+                clearInterval(countdownTimerId);
+                countdownTimerId = null;
+                breakWrap.classList.add("hidden");
+                SFX.go();
+                vibrate(50);
+                showNextWord();
+              }
+            }, 1000);
+          } else {
+            breakWrap.classList.add("hidden");
+            feedbackTimerId = setTimeout(showNextWord, 650);
+          }
+        } else {
+          breakWrap.classList.add("hidden");
+          feedbackTimerId = setTimeout(() => {
+            if (roundActive) showNextWord();
+          }, 600);
+        }
+      }
+
+      function endRound() {
+        if (roundStartMs !== null) {
+          roundElapsedSec = Math.max(0, Math.round((Date.now() - roundStartMs) / 1000));
+          roundStartMs = null;
+        }
+        clearTimers();
+        roundActive = false;
+        gamePhase = "summary";
+        unbindMotion();
+        releaseImmersive();
+        SFX.end();
         renderSummary();
-        showScreen('summary');
+        showScreen("screen-summary");
+      }
+
+      function abortToHome() {
+        clearTimers();
+        roundActive = false;
+        roundStartMs = null;
+        gamePhase = "home";
+        unbindMotion();
+        releaseImmersive();
+        renderHome();
+        showScreen("screen-home");
       }
 
       function renderSummary() {
-        const okCount = roundLog.filter((item) => item.status === 'correct').length;
-        const passCount = roundLog.length - okCount;
-        $('sum-ok').textContent = String(okCount);
-        $('sum-pass').textContent = String(passCount);
+        const ok = roundResults.filter((r) => r.status === "ok").length;
+        const pass = roundResults.filter((r) => r.status === "pass").length;
+        const timeout = roundResults.filter((r) => r.status === "timeout").length;
 
-        const list = $('summary-log');
-        list.textContent = '';
+        el("summary-cat").textContent = `${getSelectionLabel(true)} • Podsumowanie rundy`;
+        el("summary-score-main").textContent = `${ok} / ${roundResults.length}`;
+        el("summary-time-text").textContent = `Czas rundy: ${formatDuration(roundElapsedSec)}`;
+        el("summary-ok").textContent = `OK: ${ok}`;
+        el("summary-pass").textContent = `PAS: ${pass}`;
+        el("summary-timeout").textContent = `LIMIT: ${timeout}`;
 
-        if (roundLog.length === 0) {
-          const empty = document.createElement('p');
-          empty.className = 'subtitle';
-          empty.style.margin = '0';
-          empty.textContent = 'Nie zaliczono ani nie spasowano żadnego hasła.';
-          list.appendChild(empty);
+        const list = el("summary-list");
+        list.innerHTML = "";
+        if (roundResults.length === 0) {
+          list.innerHTML = `<div class="summary-item" style="justify-content:center;color:var(--muted);">Brak zagranych haseł w tej rundzie.</div>`;
           return;
         }
 
-        roundLog.forEach((entry, idx) => {
-          const visual = getCategoryVisual(entry.card.category);
-          const row = document.createElement('div');
-          row.className = 'log-item';
-
-          const left = document.createElement('div');
-          left.className = 'log-left';
-
-          const ico = document.createElement('div');
-          ico.className = 'log-ico';
-          ico.style.background = `linear-gradient(135deg, ${visual.c1}, ${visual.c2})`;
-          setIconContent(ico, visual);
-
-          const info = document.createElement('div');
-          info.className = 'log-text';
-          const title = document.createElement('strong');
-          title.textContent = entry.card.prompt;
-          const meta = document.createElement('span');
-          meta.textContent = entry.timeout ? `${entry.card.category} • czas minął` : entry.card.category;
-          info.appendChild(title);
-          info.appendChild(meta);
-
-          left.appendChild(ico);
-          left.appendChild(info);
-
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'toggle-result ' + (entry.status === 'correct' ? 'ok' : 'pass');
-          btn.textContent = entry.status === 'correct' ? '✓ OK' : '✗ PAS';
-          btn.addEventListener('click', () => {
-            roundLog[idx].status = roundLog[idx].status === 'correct' ? 'pass' : 'correct';
+        roundResults.forEach((item, idx) => {
+          const row = document.createElement("div");
+          row.className = "summary-item";
+          const label = item.status === "ok" ? "OK" : item.status === "pass" ? "PAS" : "LIMIT";
+          row.innerHTML = `
+            <div>
+              <div class="summary-item-word">${escapeHtml(item.word)}</div>
+              <div class="summary-item-cat">${escapeHtml(item.cat)}</div>
+            </div>
+            <button class="status-badge ${item.status}" type="button" data-idx="${idx}">${label}</button>
+          `;
+          row.querySelector("button").addEventListener("click", () => {
+            const cycle = { ok: "pass", pass: "timeout", timeout: "ok" };
+            item.status = cycle[item.status] || "ok";
             renderSummary();
           });
-
-          row.appendChild(left);
-          row.appendChild(btn);
           list.appendChild(row);
         });
       }
 
-      // Import / Eksport CSV i JSON
-      function decodeFileBuffer(buffer) {
-        try {
-          return new TextDecoder('utf-8', { fatal: true }).decode(buffer);
-        } catch {
-          return new TextDecoder('windows-1250').decode(buffer);
-        }
-      }
-
-      function detectDelimiter(text) {
-        const firstLines = text.split(/\r?\n/).slice(0, 5).join('\n');
-        if (firstLines.includes('\t')) return '\t';
-        const semis = (firstLines.match(/;/g) || []).length;
-        const commas = (firstLines.match(/,/g) || []).length;
-        return semis >= commas ? ';' : ',';
-      }
-
-      function parseDelimitedLine(line, delimiter) {
-        const out = [];
-        let cur = '';
-        let inQuotes = false;
-        for (let i = 0; i < line.length; i++) {
-          const ch = line[i];
-          if (ch === '"') {
-            if (inQuotes && line[i + 1] === '"') {
-              cur += '"';
-              i += 1;
-            } else {
-              inQuotes = !inQuotes;
-            }
-          } else if (ch === delimiter && !inQuotes) {
-            out.push(cur);
-            cur = '';
-          } else {
-            cur += ch;
-          }
-        }
-        out.push(cur);
-        return out.map((s) => s.trim());
-      }
-
-      function parseTextToCards(rawText) {
-        const clean = rawText.replace(/^\uFEFF/, '').trim();
-        if (!clean) return [];
-
-        if (clean.startsWith('[') || clean.startsWith('{')) {
-          const parsed = JSON.parse(clean);
-          const list = Array.isArray(parsed) ? parsed : [parsed];
-          return list
-            .filter((item) => item && item.prompt && item.category)
-            .map((item) => {
-              const cat = String(item.category).trim();
-              const prompt = String(item.prompt).trim();
-              const diff = Number(item.difficulty) >= 2 ? 2 : 1;
-              const forb = Array.isArray(item.forbidden)
-                ? item.forbidden.map((s) => String(s).trim()).filter(Boolean).slice(0, 3)
-                : [];
-              return {
-                id: item.id ? String(item.id) : makeId(cat, prompt),
-                category: cat,
-                prompt,
-                difficulty: diff,
-                forbidden: forb
-              };
-            });
-        }
-
-        const delimiter = detectDelimiter(clean);
-        const lines = clean.split(/\r?\n/).filter((l) => l.trim().length > 0);
-        const result = [];
-
-        lines.forEach((line, idx) => {
-          const cols = parseDelimitedLine(line, delimiter);
-          if (cols.length < 2) return;
-
-          const c0 = cols[0];
-          const c1 = cols[1];
-
-          if (idx === 0) {
-            const h0 = normalizeKey(c0);
-            const h1 = normalizeKey(c1);
-            if ((h0 === 'kategoria' || h0 === 'category') && (h1 === 'haslo' || h1 === 'prompt')) {
-              return;
-            }
-          }
-
-          if (!c0 || !c1) return;
-          const diff = Number(cols[2]) >= 2 ? 2 : 1;
-          let forbidden = [];
-          if (cols[3] && cols[3].includes('|') && !cols[4] && !cols[5]) {
-            forbidden = cols[3].split('|').map((s) => s.trim()).filter(Boolean).slice(0, 3);
-          } else {
-            forbidden = [cols[3], cols[4], cols[5]].map((s) => (s || '').trim()).filter(Boolean).slice(0, 3);
-          }
-
-          result.push({
-            id: makeId(c0, c1),
-            category: c0,
-            prompt: c1,
-            difficulty: diff,
-            forbidden
-          });
-        });
-
-        return result;
-      }
-
-      function applyImport(incomingCards) {
-        if (!incomingCards.length) {
-          showDbMessage('Nie znaleziono poprawnych haseł (wymagane minimum: Kategoria i Hasło).', true);
-          return;
-        }
-
-        const mode = document.querySelector('input[name="import-mode"]:checked')?.value || 'merge';
-        let added = 0;
-        let updated = 0;
-
-        if (mode === 'replace') {
-          const map = new Map();
-          incomingCards.forEach((c) => {
-            if (!map.has(c.id)) map.set(c.id, c);
-          });
-          cards = Array.from(map.values());
-          added = cards.length;
-          usedIds = new Set(Array.from(usedIds).filter((id) => map.has(id)));
-          saveUsed();
-        } else {
-          const map = new Map(cards.map((c) => [c.id, c]));
-          incomingCards.forEach((c) => {
-            if (map.has(c.id)) {
-              const old = map.get(c.id);
-              const changed =
-                old.difficulty !== c.difficulty ||
-                JSON.stringify(old.forbidden) !== JSON.stringify(c.forbidden);
-              if (changed) {
-                map.set(c.id, c);
-                updated += 1;
-              }
-            } else {
-              map.set(c.id, c);
-              added += 1;
-            }
-          });
-          cards = Array.from(map.values());
-        }
-
-        saveCards();
-        renderDbStats();
-        showDbMessage(
-          mode === 'replace'
-            ? `Podmieniono bazę: wczytano ${added} unikalnych haseł.`
-            : `Gotowe! Dodano: ${added}, zaktualizowano: ${updated}. Łącznie w bazie: ${cards.length}.`,
-          false
-        );
-      }
-
-      function showDbMessage(msg, isError) {
-        const el = $('db-message');
-        el.className = isError ? 'status-note' : 'status-ok';
-        el.textContent = msg;
-      }
-
-      function renderDbStats() {
-        const cats = getUniqueCategories();
-        const usedExisting = cards.filter((c) => usedIds.has(c.id)).length;
-        $('db-stats').textContent = `Łącznie haseł: ${cards.length} | Kategorii: ${cats.length} | Zużyte: ${usedExisting} / ${cards.length}`;
-      }
-
-      function csvEscape(val) {
-        const s = String(val ?? '');
-        if (/[;"\n\r]/.test(s)) {
-          return '"' + s.replace(/"/g, '""') + '"';
-        }
-        return s;
-      }
-
-      function downloadFile(content, filename, mime) {
-        const blob = new Blob([content], { type: mime });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-      }
-
-      // Synchronizacja UI i zdarzenia
-      function syncSettingsUi() {
-        $('opt-duration').value = String(settings.duration);
-        $('opt-cards-count').value = String(settings.cardsPerRound);
-        $('opt-per-card-time').value = String(settings.perCardTime);
-        $('opt-break-time').value = String(settings.breakTime);
-        $('opt-difficulty').value = settings.difficulty;
-        $('opt-forbidden').checked = Boolean(settings.showForbidden);
-        $('opt-sound').checked = Boolean(settings.sound);
-        $('opt-tilt').checked = Boolean(settings.tiltEnabled);
-        $('opt-invert').checked = Boolean(settings.invertTilt);
-        renderModeSettings();
-      }
-
-      ['mode-btn-classic', 'mode-btn-per-card'].forEach((id) => {
-        $(id).addEventListener('click', () => {
-          settings.gameMode = $(id).dataset.mode;
+      /* ================= ZDARZENIA UI ================= */
+      document.querySelectorAll(".mode-card").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          settings.mode = btn.dataset.mode;
           saveSettings();
-          renderModeSettings();
-          renderCategories();
+          renderHome();
         });
       });
 
-      $('opt-duration').addEventListener('change', (e) => {
-        settings.duration = Number(e.target.value) || 60;
-        saveSettings();
-      });
-      $('opt-cards-count').addEventListener('change', (e) => {
-        settings.cardsPerRound = Number(e.target.value) || 10;
-        saveSettings();
-        renderCategories();
-      });
-      $('opt-per-card-time').addEventListener('change', (e) => {
-        settings.perCardTime = Number(e.target.value) || 20;
-        saveSettings();
-      });
-      $('opt-break-time').addEventListener('change', (e) => {
-        const val = Number(e.target.value);
-        settings.breakTime = [0, 3, 5, 10].includes(val) ? val : 5;
-        saveSettings();
-      });
-      $('opt-difficulty').addEventListener('change', (e) => {
-        settings.difficulty = e.target.value;
-        saveSettings();
-        renderCategories();
-      });
-      $('opt-forbidden').addEventListener('change', (e) => {
-        settings.showForbidden = e.target.checked;
-        saveSettings();
-      });
-      $('opt-sound').addEventListener('change', (e) => {
-        settings.sound = e.target.checked;
-        saveSettings();
-      });
-      $('opt-tilt').addEventListener('change', (e) => {
-        settings.tiltEnabled = e.target.checked;
-        saveSettings();
-        updateSensorNote();
-      });
-      $('opt-invert').addEventListener('change', (e) => {
-        settings.invertTilt = e.target.checked;
-        saveSettings();
+      el("btn-toggle-params").addEventListener("click", () => {
+        modeParamsOpen = !modeParamsOpen;
+        renderHome();
       });
 
-      $('btn-start').addEventListener('click', startRound);
-      $('btn-open-db').addEventListener('click', () => {
-        showDbMessage('', false);
-        showScreen('db');
-      });
-      $('btn-close-db').addEventListener('click', () => showScreen('menu'));
-
-      $('zone-pass').addEventListener('pointerdown', (e) => {
-        if (e.button && e.button !== 0) return;
-        triggerCard('pass', TOUCH_COOLDOWN_MS);
-      });
-      $('zone-ok').addEventListener('pointerdown', (e) => {
-        if (e.button && e.button !== 0) return;
-        triggerCard('correct', TOUCH_COOLDOWN_MS);
-      });
-
-      $('btn-abort').addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (phase === 'countdown' || (roundLog.length === 0 && (phase === 'playing' || phase === 'break' || phase === 'classic_flash'))) {
-          stopTimers();
-          phase = 'idle';
-          resetGameClasses();
-          releaseHardware();
-          showScreen('menu');
-        } else if (phase === 'playing' || phase === 'break' || phase === 'classic_flash' || phase === 'transition') {
-          finishRound('Runda przerwana');
-        }
-      });
-
-      $('btn-next-round').addEventListener('click', startRound);
-      $('btn-back-menu').addEventListener('click', () => {
-        phase = 'idle';
-        showScreen('menu');
-      });
-
-      $('btn-export-csv').addEventListener('click', () => {
-        const lines = ['Kategoria;Hasło;Trudność;Zakazane1;Zakazane2;Zakazane3'];
-        cards.forEach((c) => {
-          const f = c.forbidden || [];
-          lines.push([
-            csvEscape(c.category),
-            csvEscape(c.prompt),
-            csvEscape(c.difficulty || 1),
-            csvEscape(f[0] || ''),
-            csvEscape(f[1] || ''),
-            csvEscape(f[2] || '')
-          ].join(';'));
+      document.querySelectorAll(".chip-group").forEach((group) => {
+        const key = group.dataset.setting;
+        group.querySelectorAll(".chip").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            settings[key] = Number(chip.dataset.val);
+            saveSettings();
+            renderHome();
+          });
         });
-        downloadFile('\uFEFF' + lines.join('\r\n'), 'baza_czolko.csv', 'text/csv;charset=utf-8');
       });
 
-      $('btn-export-json').addEventListener('click', () => {
-        downloadFile(JSON.stringify(cards, null, 2), 'baza_czolko.json', 'application/json;charset=utf-8');
+      el("btn-start").addEventListener("click", startFlow);
+      el("btn-cancel-countdown").addEventListener("click", abortToHome);
+      el("btn-stop-game").addEventListener("click", () => {
+        if (roundResults.length > 0) endRound();
+        else abortToHome();
+      });
+      el("btn-stop-feedback").addEventListener("click", endRound);
+      el("btn-back-home").addEventListener("click", abortToHome);
+      el("btn-play-again").addEventListener("click", startFlow);
+
+      el("zone-pass").addEventListener("click", () => submitAnswer("pass"));
+      el("zone-ok").addEventListener("click", () => submitAnswer("ok"));
+
+      window.addEventListener("keydown", (e) => {
+        if (gamePhase !== "playing") return;
+        if (e.key === "ArrowLeft") submitAnswer("pass");
+        else if (e.key === "ArrowRight") submitAnswer("ok");
+        else if (e.key === "Escape") endRound();
       });
 
-      $('btn-reset-used-all').addEventListener('click', () => {
-        if (!confirm('Wyczyścić listę wszystkich zużytych haseł?')) return;
-        usedIds.clear();
-        saveUsed();
-        renderDbStats();
-        showDbMessage('Historia zużytych haseł została wyzerowana.', false);
+      // Ustawienia
+      el("btn-open-settings").addEventListener("click", () => {
+        renderSwitches();
+        el("modal-settings").classList.remove("hidden");
+      });
+      el("btn-close-settings").addEventListener("click", () => el("modal-settings").classList.add("hidden"));
+      el("modal-settings").addEventListener("click", (e) => {
+        if (e.target === el("modal-settings")) el("modal-settings").classList.add("hidden");
       });
 
-      $('btn-restore-starter').addEventListener('click', () => {
-        if (!confirm('Przywrócić domyślne 60 haseł startowych i usunąć własne zmiany?')) return;
-        cards = buildStarterCards();
-        usedIds.clear();
-        settings.selectedCategories = [];
-        settings.mixSelected = false;
-        saveCards();
-        saveUsed();
-        saveSettings();
-        renderDbStats();
-        showDbMessage('Przywrócono startową bazę 60 haseł.', false);
-      });
+      const bindSwitch = (id, key) => {
+        el(id).addEventListener("click", () => {
+          settings[key] = !settings[key];
+          saveSettings();
+          renderSwitches();
+        });
+      };
+      bindSwitch("sw-sound", "sound");
+      bindSwitch("sw-vibration", "vibration");
+      bindSwitch("sw-tilt", "tiltEnabled");
+      bindSwitch("sw-invert", "tiltInvert");
+      bindSwitch("sw-taboo", "showTaboo");
 
-      $('db-file-input').addEventListener('change', (e) => {
+      // Import CSV
+      const triggerCsv = () => el("csv-input").click();
+      el("btn-import-csv").addEventListener("click", triggerCsv);
+      el("btn-banner-csv").addEventListener("click", triggerCsv);
+
+      el("csv-input").addEventListener("change", (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = () => {
-          try {
-            const text = decodeFileBuffer(reader.result);
-            const parsed = parseTextToCards(text);
-            applyImport(parsed);
-          } catch (err) {
-            showDbMessage('Nie udało się odczytać pliku: ' + err.message, true);
-          } finally {
-            e.target.value = '';
+          const cards = parseCSV(reader.result);
+          if (cards.length === 0) {
+            alert("Nie znaleziono poprawnych haseł w pliku CSV (format: Kategoria;Hasło;Zakazane1;Zakazane2;Zakazane3).");
+            return;
           }
+          try {
+            const payload = cards.map((c) => [c.cat, c.word, c.taboo[0] || "", c.taboo[1] || "", c.taboo[2] || ""]);
+            localStorage.setItem(STORAGE_CARDS, JSON.stringify(payload));
+          } catch (_) {
+            alert("Nie udało się zapisać całej bazy w pamięci przeglądarki (limit localStorage).");
+            return;
+          }
+          settings.useCustomDeck = true;
+          saveSettings();
+          initDeck();
+          renderHome();
+          el("modal-settings").classList.add("hidden");
         };
-        reader.readAsArrayBuffer(file);
+        reader.readAsText(file, "UTF-8");
+        e.target.value = "";
       });
 
-      $('btn-import-paste').addEventListener('click', () => {
-        try {
-          const text = $('db-paste-area').value;
-          const parsed = parseTextToCards(text);
-          applyImport(parsed);
-        } catch (err) {
-          showDbMessage('Błąd odczytu wklejonego tekstu: ' + err.message, true);
-        }
+      el("btn-use-builtin").addEventListener("click", () => {
+        settings.useCustomDeck = false;
+        saveSettings();
+        initDeck();
+        renderHome();
+        el("modal-settings").classList.add("hidden");
       });
 
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && (phase === 'playing' || phase === 'countdown' || phase === 'break' || phase === 'classic_flash')) {
-          acquireWakeLock();
-        }
+      el("btn-reset-selected").addEventListener("click", () => {
+        const label = getSelectionLabel(true);
+        if (!confirm(`Wyzerować historię użytych haseł dla: ${label}?`)) return;
+        resetUsedForSelected();
+        renderHome();
+        el("modal-settings").classList.add("hidden");
       });
 
-      syncSettingsUi();
-      renderCategories();
-      updateSensorNote();
+      el("btn-reset-all").addEventListener("click", () => {
+        if (!confirm("Wyzerować historię wszystkich użytych haseł?")) return;
+        usedSet.clear();
+        saveUsed();
+        renderHome();
+        el("modal-settings").classList.add("hidden");
+      });
+
+      /* ================= START ================= */
+      initDeck();
+      renderHome();
     })();
   </script>
 </body>
